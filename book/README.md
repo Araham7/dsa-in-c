@@ -115,7 +115,9 @@ If the device has no WebGL, the 3D tab is hidden and the 2D tab keeps working.
 The book is laid out for every screen. On a phone the sidebar opens from the menu button, the visualizer buttons
 wrap onto two lines, the code editor puts the file list above the code, and Previous / Next stay at the bottom of the
 screen. Wide screens get a wider page. A layout check opened every kind of page in Chrome at 360, 412, 768, 1024 and
-1440 pixels wide and found nothing wider than the screen.
+1440 pixels wide and found nothing wider than the screen. The check lives on the branch `layout-test`
+(`.github/workflows/layout.yml` and `.github/layout/shots.mjs`): merge `main` into it and push, and it commits fresh
+screenshots and a report (`layout-shots/`) to that branch.
 
 ## Diagrams
 
