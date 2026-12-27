@@ -262,7 +262,7 @@ a.fref { cursor: pointer; font-family: var(--mono); font-size: .9em; }
 .toast[hidden] { display: none; }
 
 /* every screen size: nothing may be wider than the screen */
-html, body { overflow-x: hidden; }
+html { overflow-x: hidden; } body { overflow-x: clip; }
 #main { box-sizing: border-box; max-width: 100%; min-width: 0; }
 #main table { display: block; max-width: 100%; overflow-x: auto; }
 .ed > *, .ed .work > *, .ed .bot > * { min-width: 0; }
@@ -292,4 +292,29 @@ html, body { overflow-x: hidden; }
   #bar .ib { width: 36px; }
   #brand .logo { padding: 1px 5px; }
   #langSel { max-width: 92px; }
+}
+
+/* Mermaid diagrams: a box of a known size before drawing, fitted to the page after, full screen on tap */
+pre.mermaid:not([data-processed]) { color: transparent; height: 240px; overflow: hidden; position: relative; }
+pre.mermaid:not([data-processed])::after { content: ''; position: absolute; inset: 14px; border-radius: 8px; background: linear-gradient(90deg, var(--bg2), var(--card), var(--bg2)); background-size: 200% 100%; animation: mmw 1.4s linear infinite; }
+@keyframes mmw { to { background-position: -200% 0; } }
+pre.mermaid.mmtext { color: var(--ink); height: auto; text-align: left; white-space: pre; }
+pre.mermaid.mmtext::after { display: none; }
+pre.mermaid[data-processed] { cursor: zoom-in; position: relative; }
+pre.mermaid[data-processed] svg { height: auto !important; max-height: 440px; display: block; margin: 0 auto; }
+pre.mermaid .mmz { position: absolute; top: 6px; right: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink2); border-radius: 6px; font: 600 12px var(--sans); padding: 2px 7px; pointer-events: none; }
+#mmv { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column; }
+#mmv[hidden] { display: none; }
+#mmv .mmh { display: flex; align-items: center; gap: 6px; padding: 8px 10px calc(8px); border-bottom: 1px solid var(--line); font: 13px var(--sans); color: var(--ink2); }
+#mmv .mmh span { margin-right: auto; }
+#mmv .mmc { flex: 1; overflow: hidden; touch-action: none; position: relative; cursor: grab; }
+#mmv .mmc svg { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none !important; max-height: none !important; }
+@media (max-width: 700px) {
+  pre.mermaid { padding: 8px; }
+  pre.mermaid:not([data-processed]) { height: 200px; }
+  pre.mermaid[data-processed] svg { max-height: 300px; }
+  /* Previous / Next stay at the bottom of the screen */
+  .pnav { position: sticky; bottom: 0; z-index: 6; margin: 30px -12px 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-top: 1px solid var(--line); }
+  .pnav a { padding: 6px 10px; font-size: 13.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pnav small { font-size: 12px; }
 }
