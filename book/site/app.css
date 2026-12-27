@@ -281,7 +281,7 @@ html { overflow-x: hidden; } body { overflow-x: clip; }
   .viz .spd { flex-basis: 100%; }
   .viz .spd input { flex: 1; min-width: 80px; max-width: 220px; }
   .viz .stage { padding: 6px; }
-  .viz .s3 .v3b { top: auto; bottom: 26px; right: 6px; flex-direction: row; }
+  .viz .s3 .v3b { top: auto; bottom: 40px; right: 6px; flex-direction: row; }
   .viz .s3 .v3b button { padding: 3px 6px; font-size: 11px; }
   .viz .s3 .v3h { font-size: 10px; bottom: 4px; }
   .ed .etop .fname { flex-basis: 100%; }
