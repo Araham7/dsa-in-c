@@ -34,6 +34,11 @@ jobs:
       - name: Book compiler gives the same output as gcc
         continue-on-error: true
         run: CC_TIMEOUT=180 CC_RESULTS=book/test/cc-report.json node book/test/cc-test.js en
+      - name: Output of every solution with gcc, for Submit
+        run: node book/test/expected.js
+      - name: Every solution passes its own Submit check
+        continue-on-error: true
+        run: CC_TIMEOUT=180 node book/test/practice-test.js
       - name: Build the book
         run: node book/build.js
       - uses: actions/upload-pages-artifact@v3
