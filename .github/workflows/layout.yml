@@ -1,0 +1,21 @@
+name: layout-check
+on:
+  push:
+    branches: [claude/project-thread-r58xr9]
+permissions:
+  contents: write
+jobs:
+  shots:
+    if: "!contains(github.event.head_commit.message, '[shots]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node book/build.js
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8080 -d _site >/dev/null 2>&1 &) && sleep 2 && node .github/layout/shots.mjs layout-shots
+      - run: |
+          git config user.name "Araham Abeddin"
+          git config user.email "108493882+Araham7@users.noreply.github.com"
+          git add -f layout-shots && git commit -m "layout shots [shots]" && git push
