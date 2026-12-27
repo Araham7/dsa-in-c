@@ -163,9 +163,19 @@ function build() {
   const h = require('crypto').createHash('sha1');
   for (const f of fs.readdirSync(site)) h.update(fs.readFileSync(path.join(site, f)));
   for (const f of fs.readdirSync(path.join(__dirname, 'cc'))) h.update(fs.readFileSync(path.join(__dirname, 'cc', f)));
+  /* the book's text and programs too, so a reader never keeps an old copy of a changed chapter */
+  const walk = d => { for (const f of fs.readdirSync(d).sort()) { const q = path.join(d, f); if (fs.statSync(q).isDirectory()) walk(q); else { h.update(q.slice(OUT.length)); h.update(fs.readFileSync(q)); } } };
+  walk(path.join(OUT, 'data')); walk(path.join(OUT, 'src'));
   const v = h.digest('hex').slice(0, 8);
   const idx = path.join(OUT, 'index.html');
-  fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace(/\?v=dev/g, '?v=' + v));
+  const html = fs.readFileSync(idx, 'utf8').replace(/\?v=dev/g, '?v=' + v);
+  fs.writeFileSync(idx, html);
+  /* the service worker keeps these files for offline use */
+  const shell = new Set([...html.matchAll(/(?:src|href)="([^"#]+\?v=\w+)"/g)].map(m => m[1]));
+  shell.add('worker.js?v=' + v); for (const f of ['pp', 'headers', 'parse', 'gen', 'rt']) shell.add(`cc/${f}.js?v=${v}`);
+  for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png']) shell.add(f);
+  const sw = path.join(OUT, 'sw.js');
+  fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace("const V = 'dev', SHELL = [];", `const V = '${v}', SHELL = ${JSON.stringify([...shell])};`));
   fs.writeFileSync(path.join(OUT, 'data', 'version.json'), JSON.stringify({ v, built: new Date().toISOString() }));
   console.log('built _site', JSON.stringify(stats));
 }

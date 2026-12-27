@@ -355,3 +355,37 @@ document.addEventListener('keydown', e => {
 });
 if (!location.hash) location.replace('#/' + parseHash().lang + '/');
 render();
+
+/* ---------------- install as an app, and offline ---------------- */
+function toast(t, ms = 6000) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, ms); }
+(function install() {
+  const b = $('#bInst'), standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let ask = null;
+  const label = () => { b.title = T('install'); b.setAttribute('aria-label', T('install')); };
+  label(); window.addEventListener('hashchange', label);
+  if (standalone) return;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; b.hidden = false; });
+  window.addEventListener('appinstalled', () => { ask = null; b.hidden = true; });
+  if (ios) b.hidden = false;   /* Safari has no install prompt: the button shows how */
+  b.onclick = async () => {
+    if (ask) { ask.prompt(); const r = await ask.userChoice; if (r.outcome === 'accepted') b.hidden = true; ask = null; }
+    else toast(ios ? T('iosT') : T('installT'));
+  };
+})();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    /* keep the whole text of the book in the reader's language, once per version */
+    const k = 'offline-' + LANG + '-' + VER;
+    if (store.get(k)) return;
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 3000));
+    idle(async () => {
+      try {
+        const bk = await getJSON('data/' + LANG + '/book.json');
+        for (const p of bk.parts) await getJSON('data/' + LANG + '/' + p.id + '.json');
+        await getJSON('data/' + LANG + '/search.json');
+        store.set(k, 1);
+      } catch (e) { }
+    });
+  }).catch(() => { });
+}
