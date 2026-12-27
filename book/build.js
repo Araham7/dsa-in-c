@@ -1,4 +1,4 @@
-/* Builds the DSA-in-C book website into _site/ from the course folders (en, hinglish, hi).
+/* Builds the DSA-in-C book website into _site/ from the course folders (en, hinglish, hi, bn).
    The notes, the problems and the C code are read straight from the repository, so a fix in a .md or .c file
    shows up in the book after the next build. Usage: node book/build.js     MIT License. */
 'use strict';
@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, '_site');
 const { marked } = require('./vendor/marked.js');
 const { hlC } = require('./site/hl.js');
-const LANGS = ['en', 'hinglish', 'hi'];
+const LANGS = ['en', 'hinglish', 'hi', 'bn'];
 
 const rm = d => fs.rmSync(d, { recursive: true, force: true });
 const mk = d => fs.mkdirSync(d, { recursive: true });

@@ -1,7 +1,7 @@
 {
   "name": "DSA in C",
   "short_name": "DSA in C",
-  "description": "Data Structures and Algorithms in pure C, in English, Hinglish and Hindi, with a code editor and a C compiler in the browser.",
+  "description": "Data Structures and Algorithms in pure C, in English, Hinglish, Hindi and Bangla, with a code editor and a C compiler in the browser.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

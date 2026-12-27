@@ -4,8 +4,8 @@
   --code: #fffdf8; --codeb: #e9e2d0; --ok: #2e7d32; --bad: #b3261e; --warn: #a35f00;
   --k: #8b2c8f; --t: #0b6e79; --s: #9a5b00; --n: #1d57a8; --c: #8a8578; --p: #b3261e; --f: #2a5bb0; --o: #6a3fb5;
   --side: 300px; --bar: 52px;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', 'Noto Serif Devanagari', 'Nirmala UI', serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', 'Noto Serif Devanagari', 'Noto Serif Bengali', 'Nirmala UI', 'Vrinda', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Nirmala UI', 'Vrinda', sans-serif;
   --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
 }
 [data-theme="dark"] {
@@ -318,3 +318,7 @@ pre.mermaid .mmz { position: absolute; top: 6px; right: 6px; border: 1px solid v
   .pnav a { padding: 6px 10px; font-size: 13.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pnav small { font-size: 12px; }
 }
+
+/* Bangla reads better a little larger, with more space between lines */
+:lang(bn) body, html:lang(bn) #main { line-height: 1.75; }
+html:lang(bn) #main p, html:lang(bn) #main li { font-size: 1.02em; }

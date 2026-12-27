@@ -1,6 +1,6 @@
 # The DSA in C book website
 
-This folder turns the course into a book website on GitHub Pages, in **English, Hinglish and Hindi**,
+This folder turns the course into a book website on GitHub Pages, in **English, Hinglish, Hindi and Bangla**,
 with a code editor and a C compiler of its own that runs in the browser.
 
 **Read it:** https://araham7.github.io/dsa-in-c/
@@ -13,6 +13,7 @@ with a code editor and a C compiler of its own that runs in the browser.
 - **Code editor**: colours, line numbers, auto-indent, brackets, live error check while you type, `Ctrl+Enter` runs, input for `scanf`, the files of the part on the left. Changes are kept in the browser.
 - **Visualizers** inside the chapters: sorting (bubble, selection, insertion, shell, merge, quick, heap), binary search, linked list (insert, delete, reverse), stack, queue, BST (insert and traversals), BFS, DFS and Dijkstra. Each visualizer has a **2D** tab (SVG) and a **3D** tab (WebGL).
 - Language toggle on every page, search (`/` or `Ctrl+K`), dark mode, works on phones.
+- **Bangla** pages use the Noto Serif Bengali and Noto Sans Bengali fonts (SIL Open Font License), loaded from jsDelivr only on Bangla pages, so Bengali letters look the same on every device.
 
 ## How it is built
 
@@ -153,7 +154,7 @@ are opened.
 | `site/editor.js` | the code editor page |
 | `site/viz.js` | the visualizers: the steps of each algorithm, drawn in 2D (SVG) and as a 3D scene |
 | `site/viz3d.js` | the 3D engine: plain WebGL, no library; boxes, rods, cones, spheres, GGX light, shadow map, floor reflection and grid, touch controls, view buttons, animation, labels, frame-rate control |
-| `site/i18n.js` | the words of the interface in English, Hinglish and Hindi |
+| `site/i18n.js` | the words of the interface in English, Hinglish, Hindi and Bangla |
 | `site/hl.js` | colours C code (used by the build and by the editor) |
 | `site/worker.js` | compiles and runs one program in a Web Worker |
 | `site/sw.js` | the service worker: keeps the book for offline use (the build writes its version and file list) |
