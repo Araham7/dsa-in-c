@@ -54,16 +54,36 @@ const VIZ = (() => {
     return svg(W, H, b);
   }
 
+  /* ---------------- 3D scenes (drawn by viz3d.js) ---------------- */
+  const BOX = (key, p, sz, c, alpha) => ({ t: 'box', key, p, s: sz, c, alpha });
+  const ROD = (key, a, b, r, c) => ({ t: 'rod', key, a, b, r, c });
+  const CONE = (key, a, b, r, c) => ({ t: 'cone', key, a, b, r, c });
+  const SPH = (key, p, r, c) => ({ t: 'sph', key, p, r, c });
+  const LBL = (key, p, s, o) => ({ key, p, s: String(s), ...(o || {}) });
+  /* an arrow from a to b: a rod and a cone at the end */
+  function arrow(objs, key, a, b, c) { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, m = [b[0] - d[0] / L * .45, b[1] - d[1] / L * .45, b[2] - d[2] / L * .45]; objs.push(ROD(key + 'r', a, m, .07, c), CONE(key + 'c', m, b, .2, c)); }
+  const floor = (w, d, x = 0, z = 0) => BOX('floor', [x, -.06, z], [w, .1, d], C3.floor, .55);
+
   /* ---------------- player ---------------- */
   function player(el, opts) {
-    el.innerHTML = `<div class="vh"><span class="vt">${T('viz')}: ${E(opts.title)}</span>${opts.controls || ''}
+    el.innerHTML = `<div class="vh"><span class="vt">${T('viz')}: ${E(opts.title)}</span><span class="vmode"><button data-m="2d">2D</button><button data-m="3d">3D</button></span>${opts.controls || ''}
       <button class="btn pri vp">${T('play')}</button><button class="btn vs1">${T('step')}</button><button class="btn vn">${T('newData')}</button>
       <label class="tip" title="${T('speed')}">⏱<input type="range" class="vsp" min="1" max="10" value="5"></label></div><div class="stage"></div><div class="msg"></div><div class="cnt"></div>`;
     const stage = $('.stage', el), msg = $('.msg', el), cnt = $('.cnt', el), bp = $('.vp', el);
-    let gen = null, timer = null, last = null;
+    let gen = null, timer = null, last = null, mode = (typeof store !== 'undefined' && store.get('vizmode', '2d')) || '2d', gl = null;
+    const s2 = document.createElement('div'), s3 = document.createElement('div'); s3.className = 's3'; stage.append(s2, s3);
+    const setMode = m => {
+      if (m === '3d' && !gl && !(gl = V3.create(s3))) { $('.vmode button[data-m="3d"]', el).hidden = true; m = '2d'; }
+      mode = m; if (typeof store !== 'undefined') store.set('vizmode', m);
+      $$('.vmode button', el).forEach(b => b.classList.toggle('on', b.dataset.m === m));
+      s2.hidden = m === '3d'; s3.hidden = m !== '3d';
+      if (last) P.show(last);
+    };
+    $$('.vmode button', el).forEach(b => b.onclick = () => setMode(b.dataset.m));
     const P = {
       el, set(g) { this.pause(); gen = g; },
-      show(fr) { last = fr; stage.innerHTML = opts.draw(fr); msg.textContent = fr.msg || ''; cnt.textContent = opts.count ? opts.count() : ''; },
+      show(fr) { last = fr; if (mode === '3d' && gl) gl.show(opts.draw3d(fr)); else s2.innerHTML = opts.draw(fr); msg.textContent = fr.msg || ''; cnt.textContent = opts.count ? opts.count() : ''; },
+      newScene() { if (gl) gl.reset(); },
       step() { if (!gen) { gen = opts.start(); if (!gen) return false; } const r = gen.next(); if (r.done) { gen = null; if (opts.end) this.show(opts.end(last)); this.pause(); return false; } this.show(r.value); return true; },
       play() { if (timer) return this.pause(); bp.textContent = T('pause'); const tick = () => { if (!P.step()) return; timer = setTimeout(tick, 1100 / (+$('.vsp', el).value) ** 1.35); }; tick(); },
       pause() { clearTimeout(timer); timer = null; bp.textContent = T('play'); },
@@ -71,7 +91,8 @@ const VIZ = (() => {
     };
     bp.onclick = () => P.play();
     $('.vs1', el).onclick = () => { P.pause(); P.step(); };
-    $('.vn', el).onclick = () => { P.pause(); gen = null; opts.reset(); };
+    $('.vn', el).onclick = () => { P.pause(); gen = null; P.newScene(); opts.reset(); };
+    setTimeout(() => setMode(mode), 0);
     const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) P.pause(); });
     io.observe(el);
     return P;
@@ -82,6 +103,18 @@ const VIZ = (() => {
     const sel = `<select class="valg">${Object.keys(SORTS).map(k => `<option${k === algo ? ' selected' : ''}>${k}</option>`).join('')}</select>`;
     const P = player(el, {
       title: 'sort', controls: sel, draw: fr => drawSort(fr),
+      draw3d: fr => {
+        const n = fr.a.length, mx = Math.max(...fr.a), objs = [floor(n * 1.3 + 1.5, 3.2)], labels = [];
+        fr.a.forEach((v, i) => {
+          const h = Math.max(.25, v / mx * 8), x = (i - (n - 1) / 2) * 1.3;
+          let cls = fr.hl[i] || '';
+          if (!cls && (fr.final || (fr.doneFrom != null && i >= fr.doneFrom))) cls = 'done';
+          if (!cls && fr.rng && (i < fr.rng[0] || i > fr.rng[1])) cls = 'dim';
+          objs.push(BOX(i, [x, h / 2, 0], [1, h, 1], C3[cls] || C3.bar));
+          labels.push(LBL(i, [x, h + .55, 0], v, { b: 1 }), { p: [x, -.1, 1], s: String(i), size: 10 });
+        });
+        return { objs, labels, fit: [0, 3.2, 0, n * 1.25 + 5] };
+      },
       count: () => `${c.cmp} ${T('cmps')} · ${c.sw} ${algo === 'merge' || algo === 'insertion' || algo === 'shell' ? T('writes') : T('swaps')}`,
       start: () => { c = { cmp: 0, sw: 0 }; return SORTS[algo](a, c); },
       end: fr => ({ ...(fr || f(a, {}, '')), a: a.slice(), hl: {}, msg: T('s_done'), final: true, rng: null }),
@@ -106,6 +139,19 @@ const VIZ = (() => {
           if (lab) b += `<text class="lbl" x="${i * bw + bw / 2}" y="30" text-anchor="middle">${lab}</text>`;
         });
         return svg(640, 110, b);
+      },
+      draw3d: fr => {
+        const n = a.length, objs = [floor(n * 1.3 + 1.5, 3)], labels = [];
+        a.forEach((v, i) => {
+          const x = (i - (n - 1) / 2) * 1.3, out = fr.lo != null && (i < fr.lo || i > fr.hi);
+          const c = i === fr.found ? C3.ok : i === fr.mid ? C3.on : out ? C3.dim : C3.box;
+          objs.push(BOX(i, [x, .5, 0], [1.1, 1, 1.1], c));
+          labels.push({ p: [x, .5, .75], s: String(v), b: 1 }, { p: [x, -.1, 1.1], s: String(i), size: 10 });
+          const lab = [i === fr.lo && 'lo', i === fr.mid && 'mid', i === fr.hi && 'hi'].filter(Boolean).join(',');
+          if (lab) labels.push({ p: [x, 2.9, 0], s: lab, acc: 1, b: 1 });
+        });
+        if (fr.mid != null) { const x = (fr.mid - (n - 1) / 2) * 1.3; objs.push(ROD('pm', [x, 2.6, 0], [x, 1.9, 0], .07, C3.ar), CONE('pc', [x, 1.9, 0], [x, 1.2, 0], .22, C3.ar)); }
+        return { objs, labels, fit: [0, .8, 0, n * 1.15 + 4] };
       },
       start: function* () {
         t = +$('.vtg', el).value; let lo = 0, hi = a.length - 1;
@@ -145,6 +191,27 @@ const VIZ = (() => {
         const nul = Object.entries(fr.ptr || {}).filter(([, v]) => v === null).map(([k]) => k).join(', ');
         if (nul) b += `<text class="lbl" x="${x(ids.length) + 10}" y="${y + 5}">${nul} = NULL</text>`;
         return svg(W, 120, b);
+      },
+      draw3d: fr => {
+        const ids = fr.layout, n = ids.length, X = i => (i - (n - 1) / 2) * 3.2, objs = [floor(n * 3.2 + 3, 3.5)], labels = [];
+        ids.forEach((id, i) => {
+          const nd = fr.nodes.find(q => q.id === id); if (!nd) return;
+          const x = X(i), c = C3[fr.hl[id]] || C3.box;
+          objs.push(BOX('n' + id, [x - .25, .6, 0], [1.4, 1.2, 1.2], c), BOX('p' + id, [x + .75, .6, 0], [.55, 1.2, 1.2], c));
+          labels.push(LBL('v' + id, [x - .25, .6, .75], nd.v, { b: 1, size: 15 }));
+          if (nd.next == null) { objs.push(BOX('z' + id, [x + .75, .6, .62], [.35, .35, .05], '444444')); }
+          else {
+            const j = ids.indexOf(nd.next), xj = X(j);
+            if (j > i) arrow(objs, 'a' + id, [x + 1.05, .6, 0], [xj - .95, .6, 0], C3.ar);
+            else { objs.push(ROD('u' + id, [x + .75, 1.2, 0], [x + .75, 2.2, 0], .07, C3.ar), ROD('w' + id, [x + .75, 2.2, 0], [xj - .25, 2.2, 0], .07, C3.ar)); objs.push(CONE('d' + id, [xj - .25, 2.2, 0], [xj - .25, 1.25, 0], .22, C3.ar)); }
+          }
+          const labs = Object.entries(fr.ptr || {}).filter(([, v]) => v === id).map(([k]) => k).join(', ');
+          if (labs) labels.push(LBL('l' + id, [x, -.45, .9], labs, { acc: 1, b: 1 }));
+        });
+        if (fr.head != null) { const hx = X(ids.indexOf(fr.head)); arrow(objs, 'head', [hx - 2.1, .6, 1.6], [hx - .95, .6, .4], C3.tree); labels.push(LBL('head', [hx - 2.4, .6, 1.8], 'head', { acc: 1, b: 1 })); }
+        const nul = Object.entries(fr.ptr || {}).filter(([, v]) => v === null).map(([k]) => k).join(', ');
+        if (nul) labels.push({ p: [X(n) - .8, .6, 0], s: nul + ' = NULL', acc: 1 });
+        return { objs, labels, fit: [0, .8, 0, Math.max(9, n * 3.4 + 2)] };
       },
       start: function* () {
         const v = +$('.vv', el).value, k = $('.vop', el).value, lay = order();
@@ -200,6 +267,20 @@ const VIZ = (() => {
         if (fr.a.length) { b += `<text class="lbl" x="${65}" y="30" text-anchor="middle">front</text><text class="lbl" x="${40 + (fr.a.length - 1) * 56 + 25}" y="100" text-anchor="middle">rear</text>`; }
         return svg(640, 110, b);
       },
+      draw3d: fr => {
+        const objs = [], labels = [];
+        if (!isQ) {
+          objs.push(floor(5, 4), BOX('wl', [-1.85, 3, 0], [.12, 6, 2.6], C3.dim, .5), BOX('wr', [1.85, 3, 0], [.12, 6, 2.6], C3.dim, .5));
+          fr.a.forEach((v, i) => { const y = .3 + i * .62, top = i === fr.a.length - 1; objs.push(BOX('s' + i, [0, y, 0], [3.3, .5, 2.2], top && fr.hl ? C3[fr.hl] : C3.bar)); labels.push({ p: [0, y, 1.25], s: String(v), b: 1 }); });
+          if (fr.a.length) labels.push({ p: [2.9, .3 + (fr.a.length - 1) * .62, 0], s: '← top', acc: 1, b: 1 });
+          return { objs, labels, fit: [0, 2.6, 0, 11] };
+        }
+        const n = Math.max(fr.a.length, 4), X = i => (i - (n - 1) / 2) * 1.6;
+        objs.push(floor(n * 1.6 + 2, 3));
+        fr.a.forEach((v, i) => { objs.push(BOX('q' + i, [X(i), .6, 0], [1.3, 1.2, 1.3], fr.hlI === i && fr.hl ? C3[fr.hl] : C3.bar)); labels.push({ p: [X(i), .6, .8], s: String(v), b: 1 }); });
+        if (fr.a.length) { labels.push({ p: [X(0), 1.8, 0], s: 'front', acc: 1, b: 1 }, { p: [X(fr.a.length - 1), -.3, 1.1], s: 'rear', acc: 1, b: 1 }); }
+        return { objs, labels, fit: [0, .8, 0, n * 1.4 + 5] };
+      },
       start: function* () {
         const v = +$('.vv', el).value, k = $('.vop', el).value;
         if (k === 'in') { a.push(v); yield { a: a.slice(), hl: 'on', hlI: a.length - 1, msg: T(isQ ? 'q_en' : 'st_push', { v }) }; $('.vv', el).value = rnd(1, 99); }
@@ -227,6 +308,15 @@ const VIZ = (() => {
         for (const [nd, p] of pos) b += `<circle class="node ${fr.hl.get(nd) || ''}" cx="${X(p)}" cy="${Y(p)}" r="17"/><text x="${X(p)}" y="${Y(p) + 5}" text-anchor="middle" font-size="13">${nd.v}</text>`;
         if (fr.out) b += `<text x="20" y="${H - 10}" font-size="14">${T('t_order')}: ${fr.out.join(' ')}</text>`;
         return svg(W, H, b);
+      },
+      draw3d: fr => {
+        const pos = layout(), n = pos.size, objs = [], labels = [], D = Math.max(1, ...[...pos.values()].map(p => p.d + 1));
+        const P = p => [(p.x - (n - 1) / 2) * 1.6, (D - p.d) * 2, 0];
+        for (const [nd, p] of pos) for (const c of [nd.l, nd.r]) if (c) objs.push(ROD('e' + c.v, P(p), P(pos.get(c)), .09, C3.edge));
+        for (const [nd, p] of pos) { const q = P(p); objs.push(SPH('n' + nd.v, q, .62, C3[fr.hl.get(nd)] || C3.node)); labels.push(LBL('t' + nd.v, [q[0], q[1], .9], nd.v, { b: 1 })); }
+        objs.push(floor(n * 1.6 + 2, 3, 0, 0));
+        if (fr.out) labels.push({ p: [0, .3, 2], s: T('t_order') + ': ' + fr.out.join(' '), acc: 1, b: 1 });
+        return { objs, labels, fit: [0, D, 0, Math.max(10, n * 1.5 + 4)], pitch: .25 };
       },
       start: function* () {
         const k = $('.vop', el).value, hl = new Map();
@@ -262,6 +352,14 @@ const VIZ = (() => {
         if (fr.list) b += `<text x="430" y="250" font-size="13">${E(fr.listName)}: [${fr.list.join(', ')}]</text>`;
         if (fr.order) b += `<text x="430" y="272" font-size="13">${E(T('t_order'))}: ${fr.order.join(' ')}</text>`;
         return svg(640, 285, b);
+      },
+      draw3d: fr => {
+        const objs = [floor(20, 15, 0, 0)], labels = [], Q = p => [(p[0] - 200) / 20, .7, (p[1] - 140) / 20];
+        G.e.forEach(([u, v, w], i) => { const A = Q(G.p[u]), B = Q(G.p[v]); objs.push(ROD('e' + i, A, B, fr.eon === i ? .16 : fr.ein && fr.ein.has(i) ? .13 : .07, fr.eon === i ? C3.on : fr.ein && fr.ein.has(i) ? C3.tree : C3.edge)); if (algo === 'dijkstra') labels.push({ p: [(A[0] + B[0]) / 2, 1.1, (A[2] + B[2]) / 2], s: String(w), size: 12 }); });
+        G.p.forEach((p, i) => { const q = Q(p); objs.push(SPH('v' + i, q, .7, C3[fr.st[i]] || C3.node)); labels.push({ p: q, s: String(i), b: 1, size: 14 }); if (fr.dist) labels.push({ p: [q[0], q[1] + 1.3, q[2]], s: fr.dist[i] === Infinity ? '∞' : String(fr.dist[i]), acc: 1, b: 1 }); });
+        if (fr.list) labels.push({ p: [0, -.2, 8.2], s: fr.listName + ': [' + fr.list.join(', ') + ']', b: 1 });
+        if (fr.order) labels.push({ p: [0, -.2, 9.2], s: T('t_order') + ': ' + fr.order.join(' '), b: 1 });
+        return { objs, labels, fit: [0, 0, 1, 21], pitch: .85, yaw: 0 };
       },
       start: function* () {
         const s = +$('.vst', el).value, n = G.p.length, adj = Array.from({ length: n }, () => []);

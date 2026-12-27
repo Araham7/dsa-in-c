@@ -11,7 +11,7 @@ with a code editor and a C compiler of its own that runs in the browser.
 - **Practice problems** of every part with hints and a solution that opens on a click.
 - **Run** on every example and solution: the program runs in the page, and the book reports the exit code and any memory that was not freed (like valgrind).
 - **Code editor**: colours, line numbers, auto-indent, brackets, live error check while you type, `Ctrl+Enter` runs, input for `scanf`, the files of the part on the left. Changes are kept in the browser.
-- **Visualizers** inside the chapters: sorting (bubble, selection, insertion, shell, merge, quick, heap), binary search, linked list (insert, delete, reverse), stack, queue, BST (insert and traversals), BFS, DFS and Dijkstra.
+- **Visualizers** inside the chapters: sorting (bubble, selection, insertion, shell, merge, quick, heap), binary search, linked list (insert, delete, reverse), stack, queue, BST (insert and traversals), BFS, DFS and Dijkstra. Each visualizer has a **2D** tab (SVG) and a **3D** tab (WebGL).
 - Language toggle on every page, search (`/` or `Ctrl+K`), dark mode, works on phones.
 
 ## How it is built
@@ -83,6 +83,22 @@ cd _site && python3 -m http.server 8000
 
 You need Node.js 20 or newer. The diagrams are drawn by Mermaid, loaded from jsDelivr when a page has one.
 
+## 2D and 3D visualizers
+
+Every visualizer has two tabs. Both draw the same step of the algorithm, so you can switch at any moment.
+The 3D tab starts only when you open it, and the book remembers which tab you used last.
+
+```mermaid
+flowchart LR
+    A["Algorithm steps<br/>(viz.js)"] --> B{"Tab"}
+    B -->|2D| C["SVG drawing"]
+    B -->|3D| D["Scene: boxes, rods,<br/>spheres, labels"]
+    D --> E["viz3d.js<br/>WebGL engine"]
+    E --> F["Canvas: drag to turn,<br/>pinch or scroll to zoom"]
+```
+
+If the device has no WebGL, the 3D tab is hidden and the 2D tab keeps working.
+
 ## Files
 
 | File | What it does |
@@ -90,7 +106,8 @@ You need Node.js 20 or newer. The diagrams are drawn by Mermaid, loaded from jsD
 | `build.js` | builds `_site/` from the course folders |
 | `site/index.html`, `site/app.css`, `site/app.js` | the book: pages, sidebar, language toggle, search, dark mode, Run buttons |
 | `site/editor.js` | the code editor page |
-| `site/viz.js` | the visualizers |
+| `site/viz.js` | the visualizers: the steps of each algorithm, drawn in 2D (SVG) and as a 3D scene |
+| `site/viz3d.js` | the 3D engine: plain WebGL, no library; boxes, rods, cones, spheres, light, orbit and zoom, smooth moves between steps, labels |
 | `site/i18n.js` | the words of the interface in English, Hinglish and Hindi |
 | `site/hl.js` | colours C code (used by the build and by the editor) |
 | `site/worker.js` | compiles and runs one program in a Web Worker |

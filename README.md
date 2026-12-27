@@ -8,7 +8,8 @@ runnable examples, practice problems with hints, and fully commented, tested sol
 **[Open the book](https://araham7.github.io/dsa-in-c/)** in English, Hinglish or Hindi. Every chapter has its diagrams and code,
 every example and solution has a **Run** button, and the **code editor** compiles and runs your C program right in the browser,
 with a C compiler written for this book (it also reports memory that was never freed). Sorting, searching, linked lists, stacks,
-queues, trees and graphs have step-by-step **visualizers**. All 770 programs of the course were checked: the book's compiler
+queues, trees and graphs have step-by-step **visualizers**, each in a **2D** and a **3D** view (the 3D view is a small
+WebGL engine written for the book, with no library: drag to turn it, scroll or pinch to zoom). All 770 programs of the course were checked: the book's compiler
 gives the same result as gcc. How the book is built: [book/README.md](book/README.md).
 
 ```mermaid
