@@ -9,3 +9,4 @@ a.out
 .DS_Store
 _site/
 book/test/cc-report.json
+book/test/expected.json

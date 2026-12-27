@@ -63,8 +63,8 @@ function outBox(pre) {
     info: (s, cls) => add((pre.textContent && !pre.textContent.endsWith('\n') ? '\n' : '') + s + '\n', cls || 'i'),
     done(m) {
       if (m.t === 'stopped') { this.info(T('stopped')); return; }
-      if (m.t === 'cerr') { this.info(`${T('cerr')}: ${m.file || ''}${m.line ? ':' + m.line + (m.col ? ':' + m.col : '') : ''}: ${m.msg}`, 'e'); return; }
-      if (m.trap) this.info(m.trap, 'e');
+      if (m.t === 'cerr') { this.info(`${T('cerr')}: ${m.file || ''}${m.line ? ':' + m.line + (m.col ? ':' + m.col : '') : ''}: ${m.msg}`, 'e'); if (gccHint(m.msg)) this.info(gccHint(m.msg)); return; }
+      if (m.trap) { this.info(m.trap, 'e'); if (gccHint(m.trap)) this.info(gccHint(m.trap)); }
       this.info(T(m.code ? 'exitBad' : 'exitOk', { c: m.code, ms: m.ms }), m.code ? 'e' : 'g');
       if (m.leaks) this.info(m.leaks.blocks ? T('leak', { n: m.leaks.blocks, b: m.leaks.bytes }) : T('leakNone'), m.leaks.blocks ? 'e' : 'i');
     },
@@ -75,6 +75,26 @@ const ICON = {
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>', copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>', chev: '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
 };
+/* problems you solved with Submit, kept in this browser: 'phase-06/P03' */
+const Solved = {
+  all() { try { return new Set(JSON.parse(store.get('solved', '[]'))); } catch (e) { return new Set(); } },
+  has(k) { return this.all().has(k); },
+  add(k) { const s = this.all(); s.add(k); store.set('solved', JSON.stringify([...s])); },
+  count(id) { let n = 0; for (const k of this.all()) if (k.startsWith(id + '/')) n++; return n; },
+};
+/* a link that opens a new GitHub issue with the page and the language filled in */
+function reportLink(title) {
+  const L = { en: 'English', hinglish: 'Hinglish', hi: 'Hindi', bn: 'Bangla' }[LANG] || LANG;
+  const t = `[Mistake] ${title} (${L})`, page = location.href;
+  const body = `Page: ${page}\nLanguage: ${L}\n\nWhat is wrong:\n\n\nWhat it should be:\n`;
+  return `<p class="report"><a href="${REPO}/issues/new?title=${encodeURIComponent(t)}&body=${encodeURIComponent(body)}" target="_blank" rel="noopener">⚑ ${T('reportMistake')}</a></p>`;
+}
+function download(name, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/x-c' })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+/* when the browser compiler meets something it does not have, point to gcc */
+const gccHint = msg => /not supported/i.test(msg || '') ? `${T('gccHint')} ${location.origin + location.pathname}#/${LANG}/gcc` : '';
 async function copyText(s, btn) {
   try { await navigator.clipboard.writeText(s); } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
   if (btn) { const o = btn.innerHTML; btn.textContent = T('copied'); setTimeout(() => { btn.innerHTML = o; }, 1200); }
@@ -84,7 +104,7 @@ async function copyText(s, btn) {
 function fileCard(el) {
   const f = el.dataset.f, name = f.split('/').slice(1).join('/');
   el.innerHTML = `<div class="fh"><span class="fn">${esc(name)}</span>
-    <button class="btn bc">${ICON.code}${T('code')}</button><button class="btn pri br">${ICON.run}${T('run')}</button><a class="btn be" href="#/${LANG}/editor?f=${encodeURIComponent(f)}">${ICON.edit}${T('edit')}</a></div><div class="fb" hidden></div>`;
+    <button class="btn bc">${ICON.code}${T('code')}</button><button class="btn pri br">${ICON.run}${T('run')}</button><a class="btn be" href="#/${LANG}/editor?f=${encodeURIComponent(f)}">${ICON.edit}${T('edit')}</a><button class="btn bd" title="${T('downloadC')}">⬇</button></div><div class="fb" hidden></div>`;
   const body = $('.fb', el); let shown = null, job = null;
   const ensure = async () => { if (!job) job = await loadJob(f); return job; };
   $('.bc', el).onclick = async e => {
@@ -98,6 +118,7 @@ function fileCard(el) {
       shown = 'code'; btn.innerHTML = ICON.code + T('hideCode');
     } catch (err) { body.innerHTML = `<p class="errs">${T('failed')}</p>`; }
   };
+  $('.bd', el).onclick = async () => { try { const j = await ensure(); download(j.file.split('/').pop(), j.src); j.extra.forEach(x => download(x.file.split('/').pop(), x.src)); } catch (e) { } };
   let running = null;
   $('.br', el).onclick = async e => {
     const btn = e.currentTarget;
@@ -117,9 +138,10 @@ function hydrate(root) {
   $$('.code', root).forEach(div => {
     const src = $('code', div).textContent;
     const a = document.createElement('div'); a.className = 'acts';
-    a.innerHTML = `<button class="btn">${ICON.copy}${T('copy')}</button>` + (div.dataset.run ? `<button class="btn pri">${ICON.edit}${T('run')}</button>` : '');
+    a.innerHTML = `<button class="btn">${ICON.copy}${T('copy')}</button>` + (div.dataset.run ? `<button class="btn pri">${ICON.edit}${T('run')}</button><button class="btn" title="${T('downloadC')}">⬇ .c</button>` : '');
     a.children[0].onclick = e => copyText(src, e.currentTarget);
     if (a.children[1]) a.children[1].onclick = () => { sessionStorage.setItem('dsa-snip', src); location.hash = `#/${LANG}/editor?snip=1`; };
+    if (a.children[2]) a.children[2].onclick = () => download('program.c', src + '\n');
     div.appendChild(a);
   });
   $$('.file[data-f]', root).forEach(fileCard);
@@ -217,7 +239,7 @@ async function sidebar() {
     p.chapters.forEach((c, k) => { if (c.g && c.g !== g) { g = c.g; ch += `<div class="grp">${esc(g.replace(/^Part [A-Z] — /, ''))}</div>`; } ch += `<a href="${href(p.id, k + 1)}" data-r="${p.id}/${k + 1}">${esc(c.t)}</a>`; });
     if (p.problems) ch += `<a href="${href(p.id, 'problems')}" data-r="${p.id}/problems">✍ ${esc(T('problems'))} (${p.problems})</a>`;
     return `<button class="pt" data-p="${p.id}" aria-expanded="${isOpen}"><span class="num">${i}</span><span>${esc(p.title.replace(/^(Phase|फ़ेज़|Phase)\s*\d+\s*[—-]\s*/, ''))}</span>${ICON.chev}</button><div class="sub${isOpen ? ' open' : ''}"><a href="${href(p.id)}" data-r="${p.id}">${esc(T('part'))} ${i}: ${esc(T('home'))}</a>${ch}</div>`;
-  }).join('') + `<div class="tools"><a href="${href('editor')}" data-r="editor">⌨ ${esc(T('editor'))}</a><a href="${href('viz')}" data-r="viz">▶ ${esc(T('vizAll'))}</a><a href="${href('about')}" data-r="about">⚙ ${esc(T('about'))}</a><a href="${REPO}" target="_blank" rel="noopener">⎇ ${esc(T('srcLink'))}</a></div>`;
+  }).join('') + `<div class="tools"><a href="${href('editor')}" data-r="editor">⌨ ${esc(T('editor'))}</a><a href="${href('viz')}" data-r="viz">▶ ${esc(T('vizAll'))}</a><a href="${href('gcc')}" data-r="gcc">🖥 ${esc(T('gccPage'))}</a><a href="${href('about')}" data-r="about">⚙ ${esc(T('about'))}</a><a href="${REPO}" target="_blank" rel="noopener">⎇ ${esc(T('srcLink'))}</a></div>`;
   $$('.pt', side).forEach(btn => btn.onclick = () => {
     const sub = btn.nextElementSibling, o = !sub.classList.contains('open');
     sub.classList.toggle('open', o); btn.setAttribute('aria-expanded', o);
@@ -246,6 +268,7 @@ async function pgHome() {
     <p class="foot">${T('lic')} · <a href="${REPO}" target="_blank" rel="noopener">${T('srcLink')}</a></p>`;
   hydrate(main);
 }
+function progress(n, t) { return `<span class="prog" title="${T('solvedN', { n, t })}"><span class="bar"><i style="width:${t ? Math.round(100 * n / t) : 0}%"></i></span>${T('solvedN', { n, t })}</span>`; }
 async function pgPart(id) {
   const b = await book(), p = b.parts.find(x => x.id === id);
   if (!p) return notFound();
@@ -254,7 +277,7 @@ async function pgPart(id) {
   p.chapters.forEach((c, k) => { if (c.g && c.g !== g) { g = c.g; toc += `<li class="g">${esc(g)}</li>`; } toc += `<li><a href="${href(id, k + 1)}">${esc(c.t)}</a></li>`; });
   const ex = p.files.filter(f => f.endsWith('.c') && f.startsWith('examples/'));
   main.innerHTML = `<p class="kicker">${T('part')} ${partNo(id)}</p><h1>${esc(p.title)}</h1>${p.goal}
-    <p><a class="btn pri" href="${href(id, 1)}">${T('start')} →</a> ${p.problems ? `<a class="btn" href="${href(id, 'problems')}">✍ ${T('problems')} (${p.problems})</a>` : ''}</p>
+    <p><a class="btn pri" href="${href(id, 1)}">${T('start')} →</a> ${p.problems ? `<a class="btn" href="${href(id, 'problems')}">✍ ${T('problems')} (${p.problems})</a> ${progress(Solved.count(id), p.problems)}` : ''}</p>
     <h2>${T('chapters')}</h2><ul class="toc">${toc}</ul>
     ${p.howto ? `<details><summary>${T('howto')}</summary>${p.howto}</details>` : ''}
     <h2>${T('examples')}</h2><ul class="flist">${ex.map(f => `<li><a href="${href('editor')}?f=${encodeURIComponent(p.dir + '/' + f)}">${esc(f.slice(9))}</a></li>`).join('')}</ul>
@@ -275,7 +298,7 @@ async function pgChapter(id, k) {
   const c = ph.chapters[k - 1];
   if (!c) return notFound();
   where(`${T('part')} ${partNo(id)} · ${c.title}`);
-  main.innerHTML = `<p class="kicker"><a href="${href(id)}">${T('part')} ${partNo(id)}: ${esc(short(ph.title))}</a>${c.group ? ' · ' + esc(c.group) : ''}</p><h1>${esc(c.title)}</h1>${c.html}${navLinks(b, id, k)}`;
+  main.innerHTML = `<p class="kicker"><a href="${href(id)}">${T('part')} ${partNo(id)}: ${esc(short(ph.title))}</a>${c.group ? ' · ' + esc(c.group) : ''}</p><h1>${esc(c.title)}</h1>${c.html}${reportLink(`${T('part')} ${partNo(id)} · ${c.title}`)}${navLinks(b, id, k)}`;
   hydrate(main);
 }
 async function pgProblems(id, pid) {
@@ -283,9 +306,12 @@ async function pgProblems(id, pid) {
   const pr = ph.problems; if (!pr) return notFound();
   where(`${T('part')} ${partNo(id)} · ${T('problems')}`);
   const D = ['', 'easy', 'medium', 'hard'];
-  main.innerHTML = `<p class="kicker"><a href="${href(id)}">${T('part')} ${partNo(id)}: ${esc(short(ph.title))}</a></p><h1>${esc(pr.title)}</h1>${pr.intro}` +
-    pr.sections.map(s => `${s.title ? `<h2>${esc(s.title)}</h2>` : ''}${s.intro}` + s.problems.map(p => `<div class="prob" id="${p.id}"><h3><span class="pid">${p.id}</span>${esc(p.title)}${p.diff ? `<span class="diff d${p.diff}">${T(D[p.diff])}</span>` : ''}</h3>${p.html}
-      ${p.sols.map(f => `<details class="sol"><summary>${T('showSol')}: ${esc(f.slice(10))}</summary><div class="file" data-lf="${ph.dir}/${f}"></div></details>`).join('')}</div>`).join('')).join('') + navLinks(b, id, 0, true);
+  const all = pr.sections.reduce((a, s) => a + s.problems.length, 0), done = Solved.all();
+  const pract = p => p.sols.map(f => `<a class="btn pri bp" href="${href('editor')}?f=${encodeURIComponent(ph.dir + '/' + f)}&p=${p.id}&practice=1">✍ ${T('practice')}${p.sols.length > 1 ? ': ' + esc(f.slice(10)) : ''}</a>`).join(' ');
+  main.innerHTML = `<p class="kicker"><a href="${href(id)}">${T('part')} ${partNo(id)}: ${esc(short(ph.title))}</a></p><h1>${esc(pr.title)}</h1><p>${progress(Solved.count(id), all)}</p>${pr.intro}` +
+    pr.sections.map(s => `${s.title ? `<h2>${esc(s.title)}</h2>` : ''}${s.intro}` + s.problems.map(p => `<div class="prob${done.has(id + '/' + p.id) ? ' done' : ''}" id="${p.id}"><h3><span class="pid">${p.id}</span>${esc(p.title)}${p.diff ? `<span class="diff d${p.diff}">${T(D[p.diff])}</span>` : ''}${done.has(id + '/' + p.id) ? `<span class="solved">✓ ${T('solvedTag')}</span>` : ''}</h3>${p.html}
+      ${p.sols.length ? `<p class="pacts">${pract(p)}</p>` : ''}
+      ${p.sols.map(f => `<details class="sol"><summary>${T('showSol')}: ${esc(f.slice(10))}</summary><div class="file" data-lf="${ph.dir}/${f}"></div></details>`).join('')}</div>`).join('')).join('') + reportLink(`${T('part')} ${partNo(id)} · ${T('problems')}`) + navLinks(b, id, 0, true);
   $$('details.sol', main).forEach(d => d.addEventListener('toggle', () => { const c = $('.file', d); if (d.open && !c.dataset.f) { c.dataset.f = c.dataset.lf; fileCard(c); $('.bc', c).click(); } }));
   hydrate(main);
   if (pid) { const el = document.getElementById(pid); if (el) el.scrollIntoView(); }
@@ -298,7 +324,7 @@ async function pgViz() {
 }
 async function pgAbout() {
   where(T('about'));
-  main.innerHTML = `<h1>${T('about')}</h1><p>${T('aboutT')}</p><p>${T('report')}</p><div id="rep">${T('loading')}</div>`;
+  main.innerHTML = `<h1>${T('about')}</h1><p>${T('aboutT')}</p><p><a href="${href('gcc')}">🖥 ${T('gccPage')}</a></p><p>${T('report')}</p><div id="rep">${T('loading')}</div>`;
   try {
     const r = await getJSON('data/cc-report.json');
     const n = r.results.length, same = r.results.filter(x => x.status.startsWith('PASS')).length;
@@ -309,6 +335,12 @@ async function pgAbout() {
       ${bad.length ? `<h2>≠ gcc</h2><ul>${bad.map(x => `<li><code>${esc(x.file)}</code>: ${esc(x.status)} ${esc(x.error || '')}</li>`).join('')}</ul>` : ''}
       ${slow.length ? `<h2>${T('slow')}</h2><ul>${slow.map(x => `<li><code>${esc(x.file)}</code>: ${(x.ms / 1000).toFixed(1)} s</li>`).join('')}</ul>` : ''}`;
   } catch (e) { $('#rep').textContent = ''; }
+}
+async function pgGcc() {
+  where(T('gccPage'));
+  const pg = await getJSON(`data/${LANG}/pages.json`);
+  main.innerHTML = pg.gcc + reportLink(T('gccPage'));
+  hydrate(main);
 }
 function notFound() { where(''); main.innerHTML = `<h1>${T('notFound')}</h1><p><a href="${href()}">${T('home')}</a></p>`; }
 
@@ -327,6 +359,7 @@ async function render() {
     else if (a === 'editor') await Editor.page(main, route.q);
     else if (a === 'viz') await pgViz();
     else if (a === 'about') await pgAbout();
+    else if (a === 'gcc') await pgGcc();
     else if (/^phase-\d\d$/.test(a) && !b2) await pgPart(a);
     else if (/^phase-\d\d$/.test(a) && b2 === 'problems') await pgProblems(a, c);
     else if (/^phase-\d\d$/.test(a) && /^\d+$/.test(b2)) await pgChapter(a, +b2);
@@ -358,7 +391,7 @@ function doFind() {
   box.innerHTML = res.length ? res.slice(0, 40).map(([, it], i) => {
     const p = it.lx.indexOf(terms[0]); const sn = p >= 0 ? (p > 40 ? '…' : '') + it.x.slice(Math.max(0, p - 40), p + 110) + '…' : '';
     const [id, k, pid] = it.u.split('/');
-    const u = k === 'problems' ? href(id, 'problems', pid) : href(id, k);
+    const u = k == null ? href(id) : k === 'problems' ? href(id, 'problems', pid) : href(id, k);
     return `<a href="${u}?find=${encodeURIComponent(terms[0])}" class="${i === sSel ? 'sel' : ''}">${hi(it.t)}<small>${esc(short(it.p))}</small><small>${hi(sn)}</small></a>`;
   }).join('') : `<p>${T('noRes')}</p>`;
 }

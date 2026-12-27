@@ -116,8 +116,15 @@ const Editor = (() => {
   }
   async function open(main, q) {
     const root = main;
-    let tabs = [], title = '', dir = null, headers = {}, all = [];
-    if (q.f) {
+    let tabs = [], title = '', dir = null, headers = {}, all = [], practice = null;
+    if (q.f && q.practice) {   /* practice: your own version of a solution, checked by Submit */
+      const j = await loadJob(q.f);
+      dir = j.dir; all = j.all; headers = j.files;
+      const orig = Practice.starter(j.src, { todo: T('todoStub'), mine: T('mineMain') }), path = 'practice/' + dir + '/' + j.file;
+      tabs.push({ rel: j.file, name: j.file.split('/').pop(), path, orig, val: store.get(key(path), orig) });
+      practice = { sol: j.src, pid: q.p || '', part: dir.slice(0, 8), key: dir + '/' + j.file, kind: Practice.kind(j.src) };
+      title = `✍ ${q.p ? q.p + ' · ' : ''}${j.file.split('/').pop()}`;
+    } else if (q.f) {
       const j = await loadJob(q.f);
       dir = j.dir; all = j.all; headers = j.files;
       const mk = (rel, src) => ({ rel, name: rel.split('/').pop(), path: dir + '/' + rel, orig: src, val: store.get(key(dir + '/' + rel), src) });
@@ -140,13 +147,14 @@ const Editor = (() => {
     const partSel = `<select class="psel">${b.parts.map(p => `<option value="${p.dir}"${p.dir === dir ? ' selected' : ''}>${T('part')} ${+p.id.slice(6)}: ${esc(p.title.replace(/^(Phase|फ़ेज़)\s*\d+\s*[—-]\s*/, ''))}</option>`).join('')}</select>`;
     root.innerHTML = `<div class="ed">
       <div class="etop"><span class="fname">${esc(title)}</span>
-        <button class="btn pri brun">${ICON.run}${T('run')}</button><button class="btn bres">${T('reset')}</button><button class="btn bcopy">${ICON.copy}${T('copy')}</button><button class="btn bdl">${T('download')}</button><a class="btn" href="#/${LANG}/editor">${T('newFile')}</a>
+        ${practice ? `<a class="btn" href="#/${LANG}/${practice.part}/problems/${practice.pid}">← ${esc(practice.pid || T('problems'))}</a><button class="btn pri bsub">✔ ${T('submit')}</button>` : ''}
+        <button class="btn ${practice ? '' : 'pri '}brun">${ICON.run}${T('run')}</button><button class="btn bres">${T('reset')}</button><button class="btn bcopy">${ICON.copy}${T('copy')}</button><button class="btn bdl">${T('download')}</button><a class="btn" href="#/${LANG}/editor">${T('newFile')}</a>
         <label class="tip"><input type="checkbox" class="quick" ${store.get('quick', '1') === '1' ? 'checked' : ''}> ${T('quick')}</label></div>
       <div class="tree">${partSel}<div class="tl"></div></div>
       <div class="work"><div style="display:flex;flex-direction:column;min-height:0"><div class="tabs">${tabs.map((t, i) => `<button>${esc(t.name)}</button>`).join('')}</div><div class="cbox" style="flex:1;min-height:0"></div><p class="errs"></p></div>
         <div class="bot"><pre class="out"></pre><div class="inbox"><label>${T('stdin')}</label><textarea class="stdin" spellcheck="false">${esc(store.get('stdin', ''))}</textarea></div></div></div></div>
       <p class="tip">${T('tip')}</p>`;
-    st = { root, tabs, cur: 0, headers, dir, run: null };
+    st = { root, tabs, cur: 0, headers, dir, run: null, practice };
     st.box = CodeBox($('.cbox', root), { onChange: () => { saveTab(); compileCheck(); }, onRun: runIt });
     $$('.tabs button', root).forEach((bt, i) => bt.onclick = () => { saveTab(); showTab(i); });
     const psel = $('.psel', root);
@@ -161,6 +169,7 @@ const Editor = (() => {
     psel.onchange = () => fillTree(psel.value);
     fillTree(dir || b.parts[0].dir);
     $('.brun', root).onclick = runIt;
+    if (practice) $('.bsub', root).onclick = submitIt;
     $('.bres', root).onclick = () => { const t = st.tabs[st.cur]; if (t.val === t.orig || confirm(T('resetQ'))) { st.box.value = t.orig; saveTab(); compileCheck(); } };
     $('.bcopy', root).onclick = e => copyText(st.box.value, e.currentTarget);
     $('.bdl', root).onclick = () => { const t = st.tabs[st.cur]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([st.box.value], { type: 'text/x-c' })); a.download = t.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
@@ -169,6 +178,45 @@ const Editor = (() => {
     where(T('editor') + ' · ' + title);
     showTab(0);
     st.box.focus();
+  }
+  /* Submit: your functions with the solution's own tests, then the output compared with gcc's */
+  const LIMIT = 20;
+  async function submitIt() {
+    if (!st || !st.practice) return;
+    if (st.run) { st.run.stop(); return; }
+    saveTab(); compileCheck();
+    const P = st.practice, me = st.tabs[0], ob = outBox($('.out', st.root)), btn = $('.bsub', st.root);
+    if (st.err) { ob.info(`${T('cerr')}: ${st.err.file || ''}:${st.err.line || '?'}: ${st.err.message}`, 'e'); return; }
+    ob.info(T('checking'));
+    const exp = await getJSON('data/expected.json').catch(() => ({}));
+    const E = exp[P.key], todo = Practice.todo(me.val);
+    const files = { ...st.headers }; st.tabs.forEach(t => { if (t.path.endsWith('.h')) files[t.rel] = t.val; });
+    let o = '', e = '', late = false;
+    $('.out', st.root).textContent = '';
+    btn.innerHTML = ICON.stop + T('stop');
+    const run = st.run = Runner.run({ file: me.rel, src: Practice.check(me.val, P.sol), files, extra: [], stdin: '', env: { QUICK: '1' } },
+      (fd, s) => { if (fd === 1) { o += s; ob.out(1, s); } else e += s; },
+      m => {
+        clearTimeout(timer); if (!st) return; st.run = null; btn.innerHTML = '✔ ' + T('submit');
+        if (m.t === 'stopped') { ob.info(late ? T('tle', { s: LIMIT }) : T('stopped'), late ? 'e' : 'i'); return; }
+        if (m.t === 'cerr') { ob.done(m); return; }
+        const r = Practice.result(e); let pass = true;
+        if (r.err) ob.out(2, r.err + '\n');
+        if (m.trap) { ob.info(T('crashed', { t: m.trap }), 'e'); if (gccHint(m.trap)) ob.info(gccHint(m.trap)); pass = false; }
+        else if (m.code) { ob.info(T('exitNz', { c: m.code }), 'e'); pass = false; }
+        if (P.kind === 'fn') {
+          const bad = r.bad || !r.end; if (bad) pass = false;
+          ob.info((bad ? '✗ ' : '✓ ') + T('chkPass', { ok: r.ok, all: r.ok + r.bad }), bad ? 'e' : 'g');
+          if (r.first) ob.info(T('chkFirst', { e: r.first }), 'e');
+        }
+        if (E) {
+          if (o === E.out) ob.info('✓ ' + T('outSame'), 'g');
+          else { pass = false; const a = E.out.split('\n'), b = o.split('\n'), i = Math.max(0, a.findIndex((x, k) => x !== b[k])); ob.info('✗ ' + T('outDiff', { n: i + 1, a: JSON.stringify(a[i] || ''), b: JSON.stringify(b[i] == null ? '' : b[i]) }), 'e'); }
+        } else ob.info(T('outVar'));
+        if (todo.length) { pass = false; ob.info(T('stillTodo', { f: todo.join(', ') }), 'e'); }
+        if (pass) { Solved.add(P.part + '/' + P.pid); ob.info('🎉 ' + T('solvedMsg'), 'g'); }
+      });
+    const timer = setTimeout(() => { late = true; run.stop(); }, LIMIT * 1000);
   }
   function runIt() {
     if (!st) return;

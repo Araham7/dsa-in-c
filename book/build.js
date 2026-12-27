@@ -153,12 +153,24 @@ function build() {
     const readme = fs.readFileSync(path.join(ROOT, lang, 'README.md'), 'utf8');
     book.title = (readme.match(/^# (.*)$/m) || ['', 'DSA in C'])[1];
     book.intro = post(md(readme.replace(/^# .*$/m, '').split(/\n## /)[0]), '', lang);
+    /* extra pages (book/pages/<name>.<lang>.md), such as "Run on your computer with gcc" */
+    const pages = {};
+    for (const f of fs.readdirSync(path.join(__dirname, 'pages')).filter(f => f.endsWith('.' + lang + '.md'))) {
+      const name = f.split('.')[0], src = fs.readFileSync(path.join(__dirname, 'pages', f), 'utf8'), html = post(md(src), '', lang);
+      pages[name] = html;
+      search.push({ u: name, t: (src.match(/^# (.*)$/m) || ['', name])[1], p: '', x: text(html).slice(0, 4000) });
+    }
+    fs.writeFileSync(path.join(OUT, 'data', lang, 'pages.json'), JSON.stringify(pages));
     fs.writeFileSync(path.join(OUT, 'data', lang, 'book.json'), JSON.stringify(book));
     fs.writeFileSync(path.join(OUT, 'data', lang, 'search.json'), JSON.stringify(search));
     stats[lang] = { parts: book.parts.length, chapters: book.parts.reduce((a, p) => a + p.chapters.length, 0), problems: book.parts.reduce((a, p) => a + p.problems, 0) };
   }
   const rep = path.join(ROOT, 'book', 'test', 'cc-report.json');
   if (fs.existsSync(rep)) cp(rep, path.join(OUT, 'data', 'cc-report.json'));
+  /* gcc's output of every solution, for Submit (book/test/expected.js) */
+  const exp = path.join(ROOT, 'book', 'test', 'expected.json');
+  if (fs.existsSync(exp)) cp(exp, path.join(OUT, 'data', 'expected.json'));
+  else fs.writeFileSync(path.join(OUT, 'data', 'expected.json'), '{}');
   /* cache-busting: the page asks for files with ?v=<hash of all assets> */
   const h = require('crypto').createHash('sha1');
   for (const f of fs.readdirSync(site)) h.update(fs.readFileSync(path.join(site, f)));

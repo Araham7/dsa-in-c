@@ -281,7 +281,7 @@ html { overflow-x: hidden; } body { overflow-x: clip; }
   .viz .spd { flex-basis: 100%; }
   .viz .spd input { flex: 1; min-width: 80px; max-width: 220px; }
   .viz .stage { padding: 6px; }
-  .viz .s3 .v3b { top: auto; bottom: 26px; right: 6px; flex-direction: row; }
+  .viz .s3 .v3b { top: auto; bottom: 40px; right: 6px; flex-direction: row; }
   .viz .s3 .v3b button { padding: 3px 6px; font-size: 11px; }
   .viz .s3 .v3h { font-size: 10px; bottom: 4px; }
   .ed .etop .fname { flex-basis: 100%; }
@@ -322,3 +322,14 @@ pre.mermaid .mmz { position: absolute; top: 6px; right: 6px; border: 1px solid v
 /* Bangla reads better a little larger, with more space between lines */
 :lang(bn) body, html:lang(bn) #main { line-height: 1.75; }
 html:lang(bn) #main p, html:lang(bn) #main li { font-size: 1.02em; }
+
+/* practice: Submit, progress, solved */
+.prog { display: inline-flex; align-items: center; gap: 8px; font: 13px var(--sans); color: var(--ink2); vertical-align: middle; }
+.prog .bar { width: 110px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; display: inline-block; }
+.prog .bar i { display: block; height: 100%; background: var(--ok); border-radius: 4px; }
+.prob .solved { margin-left: 8px; font: 700 12px var(--sans); color: var(--ok); border: 1px solid var(--ok); border-radius: 10px; padding: 1px 8px; vertical-align: middle; }
+.prob.done { border-left: 3px solid var(--ok); padding-left: 10px; }
+.prob .pacts { margin: .6em 0; }
+.report { margin: 2.2em 0 0; font: 13.5px var(--sans); }
+.report a { color: var(--ink2); text-decoration: none; border-bottom: 1px dashed var(--line); }
+.report a:hover { color: var(--bad); border-color: var(--bad); }
