@@ -139,6 +139,7 @@ flowchart LR
 
 - The checks are the solution's own `assert` tests; the build makes the expected output by running every solution with gcc in GitHub Actions (`book/test/expected.js`), nobody writes it by hand.
 - 13 solutions have no separate function to write; there the whole program is yours and its output is compared.
+- 4 problems of Part 1 (P02, P03, P05, P06) are proofs on paper with no program. They show the worked answer from `solutions/SOLUTIONS.md` and an **I solved it** button, so every one of the 526 problems can be marked solved.
 - 5 solutions print something that changes from run to run (time, addresses); for those only the checks count.
 - A function that is still the empty starter never counts as solved, even when the tests happen to pass.
 - Solved problems are kept in this browser (`localStorage`), so they show on this device only.
