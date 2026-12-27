@@ -1,0 +1,39 @@
+/* সমস্যা 06: n যোগফল বানানো সবচেয়ে কম perfect square।   12 -> 3 (4+4+4);  13 -> 2 (4+9)
+ * Coin 1, 4, 9, 16, ...-সহ unbounded "coin change":
+ *   dp[n] = 1 + বর্গ s <= n-এর ওপর dp[n - s]-এর min     O(n sqrt n)
+ * গণিত যাচাই (Lagrange / Legendre): উত্তর সবসময় <= 4; ঠিক 4 যখন
+ * n = 4^a (8b + 7)। প্রতিটি n <= 20000-এর জন্য DP-কে সেই theorem দিয়ে যাচাই করি।
+ */
+#include <stdio.h>
+#include <math.h>
+#include <assert.h>
+
+int squares(int n, int *dp)
+{
+    dp[0] = 0;
+    for (int i = 1; i <= n; i++) {
+        dp[i] = i;                                     /* সব 1 */
+        for (int s = 1; s * s <= i; s++) if (dp[i - s * s] + 1 < dp[i]) dp[i] = dp[i - s * s] + 1;
+    }
+    return dp[n];
+}
+
+static int theorem(int n)
+{
+    int r = (int)sqrt((double)n);
+    if (r * r == n) return 1;
+    for (int a = 1; a * a <= n; a++) { int b = (int)sqrt((double)(n - a * a)); for (int t = b - 1; t <= b + 1; t++) if (t >= 0 && t * t == n - a * a) return 2; }
+    int m = n;
+    while (m % 4 == 0) m /= 4;
+    return m % 8 == 7 ? 4 : 3;
+}
+
+int main(void)
+{
+    static int dp[20001];
+    squares(20000, dp);
+    assert(dp[12] == 3 && dp[13] == 2);
+    for (int n = 1; n <= 20000; n++) assert(dp[n] == theorem(n));
+    printf("p06 OK\n");
+    return 0;
+}

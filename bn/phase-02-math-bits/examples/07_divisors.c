@@ -1,0 +1,78 @@
+/*
+ * 07_divisors.c
+ * -------------
+ * বিষয় : O(sqrt n)-এ ভাজকের তালিকা, আর মৌলিক উৎপাদক থেকে
+ *         ভাজক-গণনা / ভাজক-যোগফল সূত্র।
+ *
+ * ভাজক জোড়ায় (d, n/d) আসে:  36 -> (1,36) (2,18) (3,12) (4,9) (6,6)
+ * তাই d-কে শুধু sqrt(n) পর্যন্ত লুপ করি আর d ও n/d দুটোই লিখি
+ * (সাবধান: d == n/d হলে একবারই লেখো)।
+ *
+ * যদি n = p1^e1 * p2^e2 * ... তবে
+ *   ভাজকের সংখ্যা  d(n) = (e1 + 1)(e2 + 1)...
+ *   ভাজকের যোগফল      s(n) = prod (p^(e+1) - 1) / (p - 1)
+ *   360 = 2^3 3^2 5  -> d = 4*3*2 = 24
+ */
+
+#include <stdio.h>
+#include <assert.h>
+
+int list_divisors(long long n, long long *out)
+{
+    int small = 0, large = 0;
+    long long big[200];                 /* n/d-এর অর্ধেকগুলো, উল্টো ক্রমে জমানো */
+    for (long long d = 1; d * d <= n; d++) {
+        if (n % d == 0) {
+            out[small++] = d;
+            if (d != n / d) big[large++] = n / d;
+        }
+    }
+    for (int i = large - 1; i >= 0; i--) out[small++] = big[i];   /* সাজানো ক্রম রাখো */
+    return small;
+}
+
+int count_divisors(long long n)          /* সূত্রের মাধ্যমে */
+{
+    int total = 1;
+    for (long long p = 2; p * p <= n; p++) {
+        int e = 0;
+        while (n % p == 0) { n /= p; e++; }
+        total *= (e + 1);
+    }
+    if (n > 1) total *= 2;               /* সূচক 1-এর বাকি মৌলিক */
+    return total;
+}
+
+long long sum_divisors(long long n)
+{
+    long long total = 1;
+    for (long long p = 2; p * p <= n; p++) {
+        if (n % p) continue;
+        long long term = 1, pk = 1;      /* 1 + p + p^2 + ... + p^e */
+        while (n % p == 0) { n /= p; pk *= p; term += pk; }
+        total *= term;
+    }
+    if (n > 1) total *= (1 + n);
+    return total;
+}
+
+int main(void)
+{
+    long long d[400];
+    int k = list_divisors(36, d);
+    printf("divisors of 36: ");
+    for (int i = 0; i < k; i++) printf("%lld ", d[i]);
+    printf("(count %d)\n", k);
+
+    printf("d(360) = %d, s(360) = %lld\n", count_divisors(360), sum_divisors(360));
+    assert(count_divisors(360) == 24);
+    assert(sum_divisors(360) == 1170);
+    assert(list_divisors(360, d) == 24);
+
+    long long sum = 0;
+    k = list_divisors(1000000, d);
+    for (int i = 0; i < k; i++) sum += d[i];
+    assert(sum == sum_divisors(1000000));
+    printf("10^6 has %d divisors summing to %lld\n", k, sum);
+    return 0;
+}

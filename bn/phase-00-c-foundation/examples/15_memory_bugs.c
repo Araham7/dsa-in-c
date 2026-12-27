@@ -1,0 +1,86 @@
+/*
+ * 15_memory_bugs.c
+ * ----------------
+ * বিষয় : C-এর সবচেয়ে সাধারণ মেমরি বাগ, আর কীভাবে এড়াবে।
+ *
+ * এই ফাইল নিরাপদে চলে। প্রতিটি বাগ মন্তব্যে "BAD" সংস্করণ হিসেবে দেখানো
+ * তারপর "GOOD" সংস্করণ যা সত্যিই চলে।
+ * একটা BAD লাইনের মন্তব্য সরিয়ে valgrind-এ চালাও:
+ *     gcc -g 15_memory_bugs.c -o bugs && valgrind --leak-check=full ./bugs
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* BUG 1: লোকাল ভেরিয়েবলের ঠিকানা ফেরত দেওয়া (ফাংশন ফিরলেই সেটা শেষ) */
+/*
+int *bad_make_number(void) {
+    int x = 42;
+    return &x;              // dangling পয়েন্টার: x আর নেই
+}
+*/
+int *good_make_number(void)
+{
+    int *x = malloc(sizeof *x);   /* হিপ মেমরি ফেরার পরও টিকে থাকে */
+    if (x) *x = 42;
+    return x;                     /* কলারকে এটা মুক্ত করতে হবে */
+}
+
+int main(void)
+{
+    /* BUG 1 ঠিক */
+    int *num = good_make_number();
+    if (num) { printf("1. number from heap = %d\n", *num); free(num); }
+
+    /* BUG 2: মেমরি লিক - ব্লকের একমাত্র পয়েন্টার হারানো
+       BAD:  int *p = malloc(100); p = malloc(200);   // প্রথম 100 বাইট চিরতরে হারাল */
+    int *p = malloc(100);
+    free(p);                      /* GOOD: পয়েন্টার আবার ব্যবহারের আগে free করো */
+    p = malloc(200);
+    free(p);
+    printf("2. no leak: freed before re-assigning\n");
+
+    /* BUG 3: USE AFTER FREE
+       BAD:  free(q); printf("%d", *q);
+       GOOD: free-এর পর NULL করো আর ব্যবহারের আগে যাচাই করো */
+    int *q = malloc(sizeof *q);
+    if (q) *q = 7;
+    free(q);
+    q = NULL;
+    if (q != NULL) printf("%d\n", *q);
+    printf("3. q set to NULL after free, so it is never used by mistake\n");
+
+    /* BUG 4: DOUBLE FREE
+       BAD:  free(r); free(r);   // ক্র্যাশ / হিপ নষ্ট
+       GOOD: free(r); r = NULL; free(r);   // free(NULL) নিরীহ */
+    int *r = malloc(sizeof *r);
+    free(r);
+    r = NULL;
+    free(r);
+    printf("4. second free was on NULL -> harmless\n");
+
+    /* BUG 5: বাফার ওভারফ্লো (শেষের পরে লেখা)
+       BAD:  char s[5]; strcpy(s, "Hello");   // 6 বাইট লাগে ('\0')!
+       GOOD: দৈর্ঘ্য + 1 বরাদ্দ করো */
+    const char *word = "Hello";
+    char *s = malloc(strlen(word) + 1);
+    if (s) { strcpy(s, word); printf("5. copied safely: %s\n", s); free(s); }
+
+    /* BUG 6: লুপে OFF-BY-ONE
+       BAD:  for (i = 0; i <= n; i++) a[i] = 0;   // a[n] ছুঁয়ে ফেলে
+       GOOD: i < n */
+    int a[5];
+    for (int i = 0; i < 5; i++) a[i] = i;
+    printf("6. last valid index is n-1 = %d\n", a[4]);
+
+    /* BUG 7: ইনিশিয়ালাইজ না করা মেমরি (malloc আবর্জনা দেয়)
+       GOOD: calloc ব্যবহার করো বা মান নিজে সেট করো */
+    int *z = calloc(3, sizeof *z);
+    if (z) { printf("7. calloc gave %d %d %d\n", z[0], z[1], z[2]); free(z); }
+
+    /* BUG 8: NULL dereference করা (malloc ব্যর্থ হলে বা লিস্ট খালি হলে)
+       GOOD: সবসময় যাচাই করো   if (ptr != NULL) ...  */
+    printf("8. always check pointers against NULL before using them\n");
+    return 0;
+}

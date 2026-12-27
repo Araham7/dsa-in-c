@@ -1,0 +1,29 @@
+/* সমস্যা 36: প্রতিটি পাশাপাশি বিট-জোড়া অদলবদল করো (bit 0 <-> bit 1, bit 2 <-> bit 3 ...)।
+ *   23 = 0001 0111  ->  0010 1011 = 43
+ *   জোড় বিট মাস্ক 0x55555555 (0101...), বিজোড় বিট মাস্ক 0xAAAAAAAA (1010...)
+ *   result = ((x & 0xAAAAAAAA) >> 1) | ((x & 0x55555555) << 1)
+ * সাথে: দুটি বিট অবস্থান i, j শুধু আলাদা হলে অদলবদল করো।
+ */
+#include <stdio.h>
+#include <stdint.h>
+#include <assert.h>
+
+uint32_t swap_pairs(uint32_t x) { return ((x & 0xAAAAAAAAu) >> 1) | ((x & 0x55555555u) << 1); }
+
+uint32_t swap_bits(uint32_t x, int i, int j)
+{
+    if (((x >> i) & 1) != ((x >> j) & 1))
+        x ^= (1u << i) | (1u << j);              /* দুটোই উল্টানো = অদলবদল করা */
+    return x;
+}
+
+int main(void)
+{
+    assert(swap_pairs(23) == 43);
+    assert(swap_pairs(2) == 1);
+    assert(swap_pairs(swap_pairs(0xDEADBEEFu)) == 0xDEADBEEFu);
+    assert(swap_bits(0x1, 0, 4) == 0x10);
+    assert(swap_bits(0x11, 0, 4) == 0x11);
+    printf("p36 OK\n");
+    return 0;
+}

@@ -1,0 +1,54 @@
+/*
+ * 09_largest_rectangle.c
+ * ----------------------
+ * विषय : Histogram में सबसे बड़ा आयत - monotonic stack का showcase।
+ *
+ *   heights [2 1 5 6 2 3] -> 10 (पट्टियाँ 5 और 6, चौड़ाई 2)
+ *
+ * हर पट्टी के लिए, उसकी पूरी ऊँचाई इस्तेमाल करने वाला सबसे बड़ा आयत बाएँ और
+ * दाएँ छोटी पट्टी तक फैलता है। बढ़ती ऊँचाइयों वाले indices का stack रखें।
+ * जब i पर छोटी पट्टी आए, पट्टी j pop करें: उसकी दाईं सीमा i है, उसकी बाईं
+ * सीमा stack का नया top है -> चौड़ाई = i - top - 1।
+ * Stack ख़ाली करने के लिए अंत में ऊँचाई-0 की पट्टी जोड़ें। O(n)।
+ */
+
+#include <stdio.h>
+#include <assert.h>
+
+long long largest_rectangle(const int *h, int n)
+{
+    int st[2000], top = 0;
+    long long best = 0;
+    for (int i = 0; i <= n; i++) {
+        int cur = (i == n) ? 0 : h[i];                    /* sentinel पट्टी */
+        while (top && h[st[top - 1]] >= cur) {
+            int j = st[--top];
+            int left = top ? st[top - 1] : -1;           /* पिछली छोटी पट्टी */
+            long long area = (long long)h[j] * (i - left - 1);
+            if (area > best) best = area;
+        }
+        st[top++] = i;
+    }
+    return best;
+}
+
+int main(void)
+{
+    int h[] = {2, 1, 5, 6, 2, 3};
+    printf("largest rectangle = %lld\n", largest_rectangle(h, 6));
+    assert(largest_rectangle(h, 6) == 10);
+
+    int r[300];
+    unsigned s = 7;
+    for (int t = 0; t < 200; t++) {
+        int n = t % 300;
+        for (int i = 0; i < n; i++) { s = s * 1103515245u + 12345u; r[i] = (int)(s >> 16) % 20; }
+        long long best = 0;
+        for (int i = 0; i < n; i++) {                     /* brute force: हर (i, j) रेंज */
+            int mn = r[i];
+            for (int j = i; j < n; j++) { if (r[j] < mn) mn = r[j]; if ((long long)mn * (j - i + 1) > best) best = (long long)mn * (j - i + 1); }
+        }
+        assert(largest_rectangle(r, n) == best);
+    }
+    return 0;
+}

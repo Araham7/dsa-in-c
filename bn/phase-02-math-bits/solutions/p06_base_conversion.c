@@ -1,0 +1,54 @@
+/* সমস্যা 06: অঋণাত্মক সংখ্যাকে যেকোনো ভিত্তি 2..36-এ রূপান্তর করো (অঙ্ক 0-9 তারপর
+ *             A-Z) আর আবার পার্স করো।
+ *   255 -> base 2 "11111111", base 16 "FF", base 36 "73"
+ * to_base:   d = n % base, n /= base বারবার -> অঙ্ক ডান-থেকে-বাঁয়ে বের হয়
+ * from_base: v = v * base + digit
+ */
+#include <stdio.h>
+#include <string.h>
+#include <assert.h>
+
+static const char DIG[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+void to_base(unsigned long long n, int base, char *out)
+{
+    char tmp[70];
+    int len = 0;
+    do {                                   /* do-while যাতে n = 0 দিলে "0" আসে */
+        tmp[len++] = DIG[n % base];
+        n /= base;
+    } while (n > 0);
+    for (int i = 0; i < len; i++) out[i] = tmp[len - 1 - i];   /* উল্টো */
+    out[len] = '\0';
+}
+
+long long from_base(const char *s, int base)
+{
+    long long v = 0;
+    for (; *s; s++) {
+        const char *p = strchr(DIG, (*s >= 'a' && *s <= 'z') ? *s - 32 : *s);
+        if (!p || *s == '\0') return -1;
+        int d = (int)(p - DIG);
+        if (d >= base) return -1;          /* এই ভিত্তিতে অবৈধ অঙ্ক */
+        v = v * base + d;
+    }
+    return v;
+}
+
+int main(void)
+{
+    char buf[70];
+    to_base(255, 2, buf);  assert(strcmp(buf, "11111111") == 0);
+    to_base(255, 16, buf); assert(strcmp(buf, "FF") == 0);
+    to_base(255, 36, buf); assert(strcmp(buf, "73") == 0);
+    to_base(0, 7, buf);    assert(strcmp(buf, "0") == 0);
+    assert(from_base("ff", 16) == 255);
+    assert(from_base("12", 2) == -1);      /* ভিত্তি 2-এ '2' অবৈধ */
+    for (int b = 2; b <= 36; b++)
+        for (long long n = 0; n < 5000; n += 7) {
+            to_base(n, b, buf);
+            assert(from_base(buf, b) == n);
+        }
+    printf("p06 OK\n");
+    return 0;
+}

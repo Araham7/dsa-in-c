@@ -1,0 +1,41 @@
+/* সমস্যা 10: Space-এ আলাদা token-এর postfix expression evaluate করো যাতে
+ *             বহু-অঙ্কের আর ঋণাত্মক সংখ্যা থাকে; error জানাও (কম operand,
+ *             বাকি operand, শূন্য দিয়ে ভাগ, ভুল token)।
+ * Error code: 0 ok, 1 কম operand, 2 বাকি, 3 শূন্য দিয়ে ভাগ, 4 ভুল token
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <assert.h>
+
+int eval(const char *expr, long long *out)
+{
+    char buf[512]; long long st[256]; int top = 0;
+    strncpy(buf, expr, sizeof buf - 1); buf[sizeof buf - 1] = '\0';
+    for (char *t = strtok(buf, " "); t; t = strtok(NULL, " ")) {
+        char *end;
+        long long v = strtoll(t, &end, 10);
+        if (*end == '\0' && end != t) { st[top++] = v; continue; }      /* একটি পূর্ণ সংখ্যা */
+        if (strlen(t) != 1 || !strchr("+-*/", t[0])) return 4;
+        if (top < 2) return 1;
+        long long b = st[--top], a = st[--top];
+        if (t[0] == '/' && b == 0) return 3;
+        st[top++] = t[0] == '+' ? a + b : t[0] == '-' ? a - b : t[0] == '*' ? a * b : a / b;
+    }
+    if (top != 1) return top == 0 ? 1 : 2;
+    *out = st[0];
+    return 0;
+}
+
+int main(void)
+{
+    long long v;
+    assert(eval("2 1 + 3 *", &v) == 0 && v == 9);
+    assert(eval("4 13 5 / +", &v) == 0 && v == 6);
+    assert(eval("-3 -4 *", &v) == 0 && v == 12);
+    assert(eval("10 6 9 3 + -11 * / * 17 + 5 +", &v) == 0 && v == 22);
+    assert(eval("1 +", &v) == 1 && eval("1 2", &v) == 2 && eval("1 0 /", &v) == 3 && eval("1 2 %", &v) == 4 && eval("", &v) == 1);
+    printf("p10 OK\n");
+    return 0;
+}

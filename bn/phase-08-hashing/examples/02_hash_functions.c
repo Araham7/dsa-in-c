@@ -1,0 +1,80 @@
+/* উদাহরণ 02: প্রচলিত hash function আর তারা key কতটা সমানভাবে ছড়ায়।
+ *
+ * Hash function key-কে সংখ্যায় বদলায়; index = hash % m একটি bucket বাছে।
+ * ভালো hash key সমানভাবে ছড়ায়, তাই প্রতিটি bucket প্রায় n/m-টি key পায়।
+ *
+ * Integer hash:
+ *   - division:        h(k) = k % m              (m prime বাছো, 2-এর ঘাত নয়)
+ *   - multiplication:  h(k) = (k * A) >> (32-p)  (Knuth, A = 2654435769 = 2^32 / golden ratio)
+ *   - mixer (splitmix/murmur finaliser): shift + xor + multiply সব bit মিশিয়ে দেয়
+ * String hash:
+ *   - djb2:     h = h*33 + c
+ *   - FNV-1a:   h = (h ^ c) * 16777619
+ *   - polynomial: h = h*31 + c   (Java এটাই ব্যবহার করে)
+ *
+ * আমরা "spread" মাপি chi-square-এর মতো statistic দিয়ে: (bucket - expected)^2 / expected-এর যোগফল।
+ * প্রায় m ভালো (random); অনেক বড় মানে গুচ্ছ।
+ *
+ * শিক্ষা যা output-এ দেখবে: djb2 আর poly31 m = 64-এ খারাপ দেখায়।
+ * "% 64" নিলে শুধু সবচেয়ে নিচের 6 bit থাকে, আর h*33+c / h*31+c-এ নিচের bit
+ * বেশিরভাগ শেষ কয়েকটি অক্ষরে ঠিক হয় ("user12" আর "user76" শুধু সেখানেই
+ * আলাদা)। সমাধান: prime m নাও, বা আগে hash-কে mixer দিয়ে চালাও, বা
+ * ভালো নিচের bit-এর hash নাও (FNV-1a)। তাই "power-of-two table + দুর্বল hash" কামড়ায়।
+ */
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+
+uint32_t h_div(uint32_t k, uint32_t m) { return k % m; }
+uint32_t h_mul(uint32_t k, int p) { return (uint32_t)(k * 2654435769u) >> (32 - p); }   /* m = 2^p buckets */
+uint32_t h_mix(uint32_t x)                                                              /* murmur3 finaliser */
+{
+    x ^= x >> 16; x *= 0x85ebca6bu;
+    x ^= x >> 13; x *= 0xc2b2ae35u;
+    x ^= x >> 16;
+    return x;
+}
+uint32_t djb2(const char *s) { uint32_t h = 5381; while (*s) h = h * 33 + (unsigned char)*s++; return h; }
+uint32_t fnv1a(const char *s) { uint32_t h = 2166136261u; while (*s) { h ^= (unsigned char)*s++; h *= 16777619u; } return h; }
+uint32_t poly31(const char *s) { uint32_t h = 0; while (*s) h = h * 31 + (unsigned char)*s++; return h; }
+
+static double spread(const int *bucket, int m, int n)
+{
+    double e = (double)n / m, s = 0;
+    for (int i = 0; i < m; i++) s += (bucket[i] - e) * (bucket[i] - e) / e;
+    return s;
+}
+
+int main(void)
+{
+    enum { M = 64, N = 6400 };
+    int b[M];
+
+    /* এমন key যা সব 64-এর গুণিতক - খুব প্রচলিত pattern (address, aligned size) */
+    memset(b, 0, sizeof b); for (uint32_t i = 0; i < N; i++) b[h_div(i * 64, M)]++;
+    printf("k%%64 on multiples of 64       : spread %10.1f  (all keys in bucket 0!)\n", spread(b, M, N));
+    memset(b, 0, sizeof b); for (uint32_t i = 0; i < N; i++) b[h_div(i * 64, 61)]++;
+    printf("k%%61 (prime) on same keys     : spread %10.1f\n", spread(b, 61, N));
+    memset(b, 0, sizeof b); for (uint32_t i = 0; i < N; i++) b[h_mul(i * 64, 6)]++;
+    printf("Knuth multiplicative          : spread %10.1f\n", spread(b, M, N));
+    memset(b, 0, sizeof b); for (uint32_t i = 0; i < N; i++) b[h_mix(i * 64) % M]++;
+    printf("murmur finaliser              : spread %10.1f\n", spread(b, M, N));
+
+    /* string keys: "user0", "user1", ... */
+    char key[32];
+    uint32_t (*fs[])(const char *) = {djb2, fnv1a, poly31};
+    const char *names[] = {"djb2", "FNV-1a", "poly31"};
+    for (int f = 0; f < 3; f++) {
+        memset(b, 0, sizeof b);
+        for (int i = 0; i < N; i++) { snprintf(key, sizeof key, "user%d", i); b[fs[f](key) % M]++; }
+        printf("%-6s on \"user0..user6399\": spread %10.1f\n", names[f], spread(b, M, N));
+    }
+    memset(b, 0, sizeof b);
+    for (int i = 0; i < N; i++) { snprintf(key, sizeof key, "user%d", i); b[djb2(key) % 61]++; }
+    printf("djb2 %% 61 (prime m)         : spread %10.1f  (compare with 61)\n", spread(b, 61, N));
+    memset(b, 0, sizeof b);
+    for (int i = 0; i < N; i++) { snprintf(key, sizeof key, "user%d", i); b[h_mix(djb2(key)) % M]++; }
+    printf("mix(djb2) %% 64              : spread %10.1f\n", spread(b, M, N));
+    printf("(a random hash gives spread about %d)\n", M);
+    return 0;
+}

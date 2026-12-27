@@ -1,0 +1,43 @@
+/* प्रश्न 19: Early exit वाला bubble sort। इस्तेमाल किए गए पास लौटाएँ।
+ *   जाँचने के तथ्य:
+ *   - sorted इनपुट   -> 1 पास (कोई स्वैप नहीं, रुकें)
+ *   - उल्टा इनपुट -> n - 1 पास चाहिए, + 0 अतिरिक्त क्योंकि लूप ख़त्म होता है
+ *   - स्वैप की संख्या == inversions की संख्या (हर पास का स्वैप ठीक एक ठीक करता है)
+ */
+#include <stdio.h>
+#include <assert.h>
+#include "sort_check.h"
+
+int bubble(int *a, int n, long long *swaps)
+{
+    int passes = 0;
+    *swaps = 0;
+    for (int end = n - 1; end > 0; end--) {
+        int swapped = 0;
+        passes++;
+        for (int j = 0; j < end; j++)
+            if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; swapped = 1; (*swaps)++; }
+        if (!swapped) break;
+    }
+    return passes;
+}
+
+int main(void)
+{
+    int s[50], r[50];
+    long long sw;
+    for (int i = 0; i < 50; i++) { s[i] = i; r[i] = 50 - i; }
+    assert(bubble(s, 50, &sw) == 1 && sw == 0);
+    assert(bubble(r, 50, &sw) == 49 && sw == 49 * 50 / 2);
+    int a[300], b[300];
+    for (int t = 0; t < 300; t++) {
+        int n = sc_rand(0, 300);
+        long long inv = 0;
+        for (int i = 0; i < n; i++) a[i] = b[i] = sc_rand(0, 30);
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) inv += a[i] > a[j];
+        bubble(b, n, &sw);
+        assert(sw == inv && sc_same_as_qsort(a, b, n));
+    }
+    printf("p19 OK\n");
+    return 0;
+}

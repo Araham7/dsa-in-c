@@ -1,0 +1,84 @@
+/* प्रश्न 30: MINIMAX path queries: जोड़ी (s, t) के लिए, s से t तक के सभी paths पर,
+ *             path पर सबसे भारी edge को minimise करें। (एक truck जिसे सबसे
+ *             खड़ी चढ़ाई से बचना है; सबसे कम bandwidth वाला link bottleneck है।)
+ * तथ्य: minimax path हमेशा MINIMUM SPANNING TREE में होता है।
+ * उत्तर देने के दो तरीके:
+ *   (a) MST बनाएँ (Kruskal), फिर s से t तक tree path पर चलें (MST में BFS
+ *       जो अब तक की सबसे भारी edge record करे)
+ *   (b) Kruskal दोहराएँ: उत्तर उस edge का weight है जिस पर s और t
+ *       पहली बार समान DSU set में आते हैं।
+ * Modified Floyd-Warshall से जाँचा: d[i][j] = k पर max(d[i][k], d[k][j]) का min।
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include "dsu.h"
+#include "graph.h"
+
+typedef struct { int u, v, w; } E;
+static int cmpE(const void *a, const void *b) { return ((const E *)a)->w - ((const E *)b)->w; }
+
+/* MST + BFS से उत्तर */
+long long minimax_mst(const Graph *mst, int s, int t)
+{
+    int n = mst->n, *q = malloc(n * sizeof(int)), h = 0, tl = 0;
+    long long *mx = malloc(n * sizeof(long long)), r;
+    for (int i = 0; i < n; i++) mx[i] = -1;
+    mx[s] = 0; q[tl++] = s;
+    while (h < tl) {
+        int u = q[h++];
+        for (int e = mst->head[u]; e != -1; e = mst->next[e]) {
+            int v = mst->to[e];
+            if (mx[v] >= 0) continue;
+            mx[v] = mx[u] > mst->w[e] ? mx[u] : mst->w[e];
+            q[tl++] = v;
+        }
+    }
+    r = mx[t];
+    free(q); free(mx);
+    return r;                                          /* connected नहीं तो -1 */
+}
+
+/* Kruskal क्रम से उत्तर: वह edge weight जो पहली बार s और t को जोड़ती है */
+long long minimax_kruskal(int n, E *e, int m, int s, int t)
+{
+    if (s == t) return 0;
+    DSU d = dsu_new(n);
+    long long ans = -1;
+    for (int i = 0; i < m && ans < 0; i++) {
+        dsu_unite(&d, e[i].u, e[i].v);
+        if (dsu_find(&d, s) == dsu_find(&d, t)) ans = e[i].w;
+    }
+    dsu_free(&d);
+    return ans;
+}
+
+int main(void)
+{
+    static long long fw[40][40];
+    E e[200];
+    for (int it = 0; it < 300; it++) {
+        int n = rnd(1, 40), m = rnd(0, 120);
+        for (int i = 0; i < m; i++) { e[i].u = rnd(0, n - 1); e[i].v = rnd(0, n - 1); e[i].w = rnd(1, 100); }
+        qsort(e, m, sizeof(E), cmpE);
+        Graph mst;
+        g_init(&mst, n, 2 * n);
+        DSU d = dsu_new(n);
+        for (int i = 0; i < m; i++) if (dsu_unite(&d, e[i].u, e[i].v)) g_add2(&mst, e[i].u, e[i].v, e[i].w);
+        dsu_free(&d);
+        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) fw[i][j] = i == j ? 0 : INF;
+        for (int i = 0; i < m; i++) if (e[i].w < fw[e[i].u][e[i].v]) fw[e[i].u][e[i].v] = fw[e[i].v][e[i].u] = e[i].w;
+        for (int k = 0; k < n; k++) for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
+            long long through = fw[i][k] > fw[k][j] ? fw[i][k] : fw[k][j];
+            if (through < fw[i][j]) fw[i][j] = through;
+        }
+        for (int q = 0; q < 40; q++) {
+            int s = rnd(0, n - 1), t = rnd(0, n - 1);
+            long long want = fw[s][t] == INF ? -1 : fw[s][t];
+            assert(minimax_mst(&mst, s, t) == want && minimax_kruskal(n, e, m, s, t) == want);
+        }
+        g_free(&mst);
+    }
+    printf("p30 OK\n");
+    return 0;
+}

@@ -1,0 +1,31 @@
+/* Problem 35: Generic for_each(base, n, size, fn) that calls fn on the
+ *             address of every element, for ANY type. Use it to print
+ *             ints, print doubles, and double every int in place.
+ */
+#include <stdio.h>
+#include <assert.h>
+
+void for_each(void *base, size_t n, size_t size, void (*fn)(void *))
+{
+    char *p = base;                     /* char* so we can step by bytes */
+    for (size_t i = 0; i < n; i++)
+        fn(p + i * size);               /* address of element i */
+}
+
+static void print_int(void *e)    { printf("%d ", *(int *)e); }
+static void print_double(void *e) { printf("%.2f ", *(double *)e); }
+static void double_int(void *e)   { *(int *)e *= 2; }
+
+int main(void)
+{
+    int a[] = {1, 2, 3, 4};
+    double d[] = {0.5, 1.25, 9.0};
+
+    for_each(a, 4, sizeof a[0], print_int);       printf("\n");
+    for_each(d, 3, sizeof d[0], print_double);    printf("\n");
+    for_each(a, 4, sizeof a[0], double_int);
+    for_each(a, 4, sizeof a[0], print_int);       printf("\n");
+    assert(a[0] == 2 && a[3] == 8);
+    printf("p35 OK\n");
+    return 0;
+}

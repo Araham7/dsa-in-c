@@ -1,0 +1,9 @@
+# build output of every phase Makefile
+build/
+*.o
+a.out
+
+# editor / OS files
+.vscode/
+.idea/
+.DS_Store

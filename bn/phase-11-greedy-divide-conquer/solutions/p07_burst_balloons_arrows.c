@@ -1,0 +1,53 @@
+/* সমস্যা 07: বেলুন হলো horizontal CLOSED interval [xstart, xend]। x-এ সোজা ওপরে
+ *             ছোড়া তীর xstart <= x <= xend এমন প্রতিটি বেলুন ফাটায়।
+ *             সব ফাটাতে ন্যূনতম তীর?
+ *   [[10,16],[2,8],[1,6],[7,12]] -> 2   (x = 6 and x = 12)
+ * END অনুযায়ী sort করো; প্রথম না-ফাটা বেলুনের end-এ ছোড়ো; এটি সেই বিন্দুর <= শুরু হওয়া
+ * প্রতিটি বেলুন ফাটায়। (Stabbing points = max disjoint set।)
+ * সাবধান: coordinate INT_MIN/INT_MAX-এর কাছে হতে পারে - তুলনা করো, বিয়োগ নয়।
+ * Brute force দিয়ে যাচাই: তীর শুধু বেলুনের END বিন্দুতে চেষ্টা করো (optimal
+ * তীর সবসময় ডানে কোনো end বিন্দুতে সরানো যায়)।
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+#include <assert.h>
+#include "rnd.h"
+
+typedef struct { int s, e; } B;
+static int by_end(const void *a, const void *b) { int x = ((const B *)a)->e, y = ((const B *)b)->e; return (x > y) - (x < y); }   /* overflow নেই */
+
+int min_arrows(B *b, int n)
+{
+    if (!n) return 0;
+    qsort(b, n, sizeof(B), by_end);
+    int arrows = 1, x = b[0].e;
+    for (int i = 1; i < n; i++) if (b[i].s > x) { arrows++; x = b[i].e; }
+    return arrows;
+}
+
+int main(void)
+{
+    B a[] = {{10, 16}, {2, 8}, {1, 6}, {7, 12}}, c[] = {{INT_MIN, INT_MAX}, {INT_MAX, INT_MAX}, {INT_MIN, INT_MIN}};
+    assert(min_arrows(a, 4) == 2 && min_arrows(c, 3) == 2);
+    B x[10];
+    for (int it = 0; it < 3000; it++) {
+        int n = rnd(0, 9);
+        for (int i = 0; i < n; i++) { x[i].s = rnd(0, 20); x[i].e = x[i].s + rnd(0, 6); }
+        int want = n;                                  /* end বিন্দুর প্রতিটি subset তীর হিসেবে চেষ্টা করো */
+        for (int mask = 0; mask < (1 << n); mask++) {
+            int cnt = __builtin_popcount(mask);
+            if (cnt >= want) continue;
+            int ok = 1;
+            for (int i = 0; i < n && ok; i++) {
+                int hit = 0;
+                for (int j = 0; j < n && !hit; j++) if ((mask >> j & 1) && x[i].s <= x[j].e && x[j].e <= x[i].e) hit = 1;
+                ok = hit;
+            }
+            if (ok) want = cnt;
+        }
+        assert(min_arrows(x, n) == want);
+    }
+    printf("p07 OK\n");
+    return 0;
+}

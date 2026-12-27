@@ -1,0 +1,48 @@
+/* Problem 37: floor(sqrt(n)) for 0 <= n <= 10^18 with integers only.
+ *   (a) binary search on the answer in [0, 10^9+]:  O(log n)
+ *       test "mid * mid <= n" as "mid <= n / mid" to avoid overflow
+ *   (b) Newton's method: x_{k+1} = (x + n/x) / 2, converges very fast
+ * Also: is n a perfect square?
+ */
+#include <stdio.h>
+#include <math.h>
+#include <assert.h>
+
+long long isqrt_bs(long long n)
+{
+    long long lo = 0, hi = n < 2 ? n : 1500000000LL;   /* sqrt(10^18) = 10^9 */
+    while (lo < hi) {
+        long long mid = lo + (hi - lo + 1) / 2;
+        if (mid <= n / mid) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+}
+
+long long isqrt_newton(long long n)
+{
+    if (n < 2) return n;
+    long long x = n, y = (x + 1) / 2;
+    while (y < x) {                                    /* strictly decreasing until floor(sqrt) */
+        x = y;
+        y = (x + n / x) / 2;
+    }
+    return x;
+}
+
+int is_square(long long n) { long long r = isqrt_bs(n); return r * r == n; }
+
+int main(void)
+{
+    for (long long n = 0; n < 200000; n++) {
+        long long r = isqrt_bs(n);
+        assert(r * r <= n && (r + 1) * (r + 1) > n);
+        assert(r == isqrt_newton(n));
+    }
+    long long big[] = {999999999999999999LL, 1000000000000000000LL, 999999998000000001LL};
+    for (int i = 0; i < 3; i++) assert(isqrt_bs(big[i]) == isqrt_newton(big[i]));
+    assert(isqrt_bs(1000000000000000000LL) == 1000000000LL);
+    assert(is_square(999999998000000001LL));           /* (999999999)^2 */
+    assert(!is_square(999999998000000002LL));
+    printf("p37 OK\n");
+    return 0;
+}

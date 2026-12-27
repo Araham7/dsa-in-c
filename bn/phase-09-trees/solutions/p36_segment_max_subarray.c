@@ -1,0 +1,76 @@
+/* সমস্যা 36: a[l..r]-এর ভেতরে maximum SUBARRAY sum, point update-সহ।
+ * Kadane (Phase 3) query-তে পুনর্ব্যবহার করা যায় না, কিন্তু segment tree যায় যদি প্রতিটি
+ * node তার segment-এর জন্য চারটি সংখ্যা রাখে:
+ *   sum  - মোট
+ *   pre  - prefix-এর best sum          suf - suffix-এর best sum
+ *   best - যেকোনো subarray-এর best sum (অ-ফাঁকা)
+ * Merge(L, R):
+ *   sum  = L.sum + R.sum
+ *   pre  = max(L.pre, L.sum + R.pre)     suf = max(R.suf, R.sum + L.suf)
+ *   best = max(L.best, R.best, L.suf + R.pre)   <- উত্তর মাঝখান পেরোতে পারে
+ * শিক্ষা: segment tree node যেকোনো summary রাখতে পারে যা associatively merge হয়।
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include "rnd.h"
+
+typedef struct { long long sum, pre, suf, best; } Info;
+static long long mx(long long a, long long b) { return a > b ? a : b; }
+static Info leaf(int x) { Info i = {x, x, x, x}; return i; }
+static Info merge(Info L, Info R)
+{
+    Info r;
+    r.sum = L.sum + R.sum;
+    r.pre = mx(L.pre, L.sum + R.pre);
+    r.suf = mx(R.suf, R.sum + L.suf);
+    r.best = mx(mx(L.best, R.best), L.suf + R.pre);
+    return r;
+}
+
+static Info *t; static int n;
+static void build(const int *a, int v, int lo, int hi)
+{
+    if (lo == hi) { t[v] = leaf(a[lo]); return; }
+    int mid = (lo + hi) / 2;
+    build(a, 2 * v, lo, mid); build(a, 2 * v + 1, mid + 1, hi);
+    t[v] = merge(t[2 * v], t[2 * v + 1]);
+}
+static void update(int v, int lo, int hi, int i, int x)
+{
+    if (lo == hi) { t[v] = leaf(x); return; }
+    int mid = (lo + hi) / 2;
+    if (i <= mid) update(2 * v, lo, mid, i, x); else update(2 * v + 1, mid + 1, hi, i, x);
+    t[v] = merge(t[2 * v], t[2 * v + 1]);
+}
+static Info query(int v, int lo, int hi, int l, int r)  /* [l, r], [lo, hi]-এর সাথে overlap করে */
+{
+    if (l <= lo && hi <= r) return t[v];
+    int mid = (lo + hi) / 2;
+    if (r <= mid) return query(2 * v, lo, mid, l, r);
+    if (l > mid) return query(2 * v + 1, mid + 1, hi, l, r);
+    return merge(query(2 * v, lo, mid, l, r), query(2 * v + 1, mid + 1, hi, l, r));
+}
+
+int main(void)
+{
+    int a[1000];
+    for (int it = 0; it < 30; it++) {
+        n = rnd(1, 1000);
+        for (int i = 0; i < n; i++) a[i] = rnd(-20, 20);
+        t = malloc(4 * n * sizeof(Info));
+        build(a, 1, 0, n - 1);
+        for (int q = 0; q < 2000; q++) {
+            if (rnd(0, 2) == 0) { int i = rnd(0, n - 1), x = rnd(-20, 20); update(1, 0, n - 1, i, x); a[i] = x; }
+            else {
+                int l = rnd(0, n - 1), r = rnd(l, n - 1);
+                long long best = a[l], cur = 0;        /* reference হিসেবে slice-এ Kadane */
+                for (int i = l; i <= r; i++) { cur = cur > 0 ? cur + a[i] : a[i]; if (cur > best) best = cur; }
+                assert(query(1, 0, n - 1, l, r).best == best);
+            }
+        }
+        free(t);
+    }
+    printf("p36 OK\n");
+    return 0;
+}

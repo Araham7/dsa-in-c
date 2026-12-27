@@ -1,0 +1,40 @@
+/* Problem 14: Longest contiguous subarray with an EQUAL number of 0s and 1s.
+ *   [0,1,0] -> 2;   [0,0,1,0,0,0,1,1] -> 6
+ * Treat 0 as -1: "equal counts" becomes "sum 0" -> first-index prefix map.
+ * The balance is in [-n, n], so a plain array of size 2n+1 works as the map.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include "rnd.h"
+
+int longest_balanced(const int *a, int n)
+{
+    int *first = malloc((2 * n + 1) * sizeof(int));      /* first[bal + n] = first prefix index with this balance */
+    for (int i = 0; i <= 2 * n; i++) first[i] = -2;      /* -2 = not seen */
+    first[n] = -1;
+    int bal = 0, best = 0;
+    for (int i = 0; i < n; i++) {
+        bal += a[i] ? 1 : -1;
+        if (first[bal + n] == -2) first[bal + n] = i;
+        else if (i - first[bal + n] > best) best = i - first[bal + n];
+    }
+    free(first);
+    return best;
+}
+
+int main(void)
+{
+    int a[] = {0, 1, 0}, b[] = {0, 0, 1, 0, 0, 0, 1, 1};
+    assert(longest_balanced(a, 3) == 2 && longest_balanced(b, 8) == 6);
+    int c[500];
+    for (int t = 0; t < 300; t++) {
+        int n = rnd(0, 500);
+        for (int i = 0; i < n; i++) c[i] = rnd(0, 1);
+        int want = 0;
+        for (int l = 0; l < n; l++) { int z = 0, o = 0; for (int r = l; r < n; r++) { if (c[r]) o++; else z++; if (z == o && r - l + 1 > want) want = r - l + 1; } }
+        assert(longest_balanced(c, n) == want);
+    }
+    printf("p14 OK\n");
+    return 0;
+}
