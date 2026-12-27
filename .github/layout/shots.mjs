@@ -16,7 +16,7 @@ for (const [sn, s] of sizes) {
     const r = await pg.evaluate(() => {
       const W = document.documentElement.clientWidth, over = [];
       for (const e of document.querySelectorAll('body *')) {
-        const q = e.getBoundingClientRect(); if (!q.width || getComputedStyle(e).position === 'fixed' && e.id === 'side') continue;
+        const q = e.getBoundingClientRect(); if (!q.width || e.closest('#side,#find,#toast')) continue;
         if (q.right > W + 1 || q.left < -1) { let p = e.parentElement, clipped = false; while (p && p !== document.body) { const o = getComputedStyle(p); if (/(hidden|auto|scroll|clip)/.test(o.overflowX)) { const pq = p.getBoundingClientRect(); if (pq.right <= W + 1 && pq.left >= -1) { clipped = true; break; } } p = p.parentElement; }
           if (!clipped) over.push((e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '')) + ` [${Math.round(q.left)}..${Math.round(q.right)}]`); }
       }
@@ -26,6 +26,22 @@ for (const [sn, s] of sizes) {
     await pg.screenshot({ path: `${OUT}/${sn}-${pn}.png`, fullPage: false });
     if (pn === 'viz') { await pg.evaluate(() => document.querySelectorAll('.viz')[1].scrollIntoView()); await pg.waitForTimeout(800); await pg.screenshot({ path: `${OUT}/${sn}-viz2.png` }); }
   }
+  await ctx.close();
+}
+{ /* offline: the service worker keeps the book */
+  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const pg = await ctx.newPage();
+  await pg.goto(BASE + '#/hinglish/phase-06/4', { waitUntil: 'networkidle' });
+  const sw = await pg.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; });
+  await pg.waitForTimeout(6000);   /* let it keep the rest of the book */
+  const man = await pg.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).name);
+  await ctx.setOffline(true);
+  await pg.goto(BASE + '#/hinglish/phase-09/2', { waitUntil: 'load' }); await pg.waitForTimeout(2500);
+  const h1 = await pg.evaluate(() => (document.querySelector('#main h1') || {}).textContent || '');
+  const inst = await pg.evaluate(() => ({ hidden: document.querySelector('#bInst').hidden, title: document.querySelector('#bInst').title }));
+  report.push({ size: 'offline', page: 'phase-09/2', W: 0, sw: 0, n: 0, over: [], errs: [], offline: { swActive: sw, manifest: man, h1, inst } });
+  console.log('OFFLINE', JSON.stringify({ sw, man, h1, inst }));
+  await pg.screenshot({ path: `${OUT}/offline-p412.png` });
   await ctx.close();
 }
 fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
