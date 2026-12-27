@@ -153,7 +153,7 @@ function mmView(n) {
   $('.mmh span', v).textContent = T('mmHint');
   c.innerHTML = ''; c.append(svg); svg.removeAttribute('style');
   const vb = (svg.getAttribute('viewBox') || '0 0 800 600').split(/[\s,]+/).map(Number), W0 = vb[2], H0 = vb[3];
-  svg.setAttribute('width', W0); svg.setAttribute('height', H0);
+  svg.setAttribute('width', W0); svg.setAttribute('height', H0); svg.style.width = W0 + 'px'; svg.style.height = H0 + 'px';
   let k = 1, x = 0, y = 0;
   const set = () => { svg.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
   const fit = () => { const r = c.getBoundingClientRect(); k = Math.min(r.width / W0, r.height / H0) * .94; x = (r.width - W0 * k) / 2; y = (r.height - H0 * k) / 2; set(); };
