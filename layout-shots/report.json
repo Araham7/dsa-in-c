@@ -1,0 +1,405 @@
+[
+ {
+  "size": "p360",
+  "page": "home",
+  "W": 360,
+  "sw": 360,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p360",
+  "page": "viz",
+  "W": 360,
+  "sw": 360,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p360",
+  "page": "chap",
+  "W": 360,
+  "sw": 360,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p360",
+  "page": "prob",
+  "W": 360,
+  "sw": 360,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p360",
+  "page": "edit",
+  "W": 360,
+  "sw": 360,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p360",
+  "page": "about",
+  "W": 360,
+  "sw": 360,
+  "over": [],
+  "n": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "size": "p360",
+  "page": "mm",
+  "W": 360,
+  "sw": 360,
+  "over": [],
+  "n": 0,
+  "errs": [],
+  "mm": {
+   "mm": [
+    336,
+    151
+   ],
+   "done": true,
+   "nav": [
+    696,
+    760,
+    760
+   ]
+  }
+ },
+ {
+  "size": "p412",
+  "page": "home",
+  "W": 412,
+  "sw": 412,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p412",
+  "page": "viz",
+  "W": 412,
+  "sw": 412,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p412",
+  "page": "chap",
+  "W": 412,
+  "sw": 412,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p412",
+  "page": "prob",
+  "W": 412,
+  "sw": 412,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p412",
+  "page": "edit",
+  "W": 412,
+  "sw": 412,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "p412",
+  "page": "about",
+  "W": 412,
+  "sw": 412,
+  "over": [],
+  "n": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "size": "p412",
+  "page": "mm",
+  "W": 412,
+  "sw": 412,
+  "over": [],
+  "n": 0,
+  "errs": [],
+  "mm": {
+   "mm": [
+    388,
+    173
+   ],
+   "done": true,
+   "nav": [
+    851,
+    915,
+    915
+   ]
+  }
+ },
+ {
+  "size": "t768",
+  "page": "home",
+  "W": 768,
+  "sw": 768,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "t768",
+  "page": "viz",
+  "W": 768,
+  "sw": 768,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "t768",
+  "page": "chap",
+  "W": 768,
+  "sw": 768,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "t768",
+  "page": "prob",
+  "W": 768,
+  "sw": 768,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "t768",
+  "page": "edit",
+  "W": 768,
+  "sw": 768,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "t768",
+  "page": "about",
+  "W": 768,
+  "sw": 768,
+  "over": [],
+  "n": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "size": "t768",
+  "page": "mm",
+  "W": 768,
+  "sw": 768,
+  "over": [],
+  "n": 0,
+  "errs": [],
+  "mm": {
+   "mm": [
+    732,
+    288
+   ],
+   "done": true,
+   "nav": [
+    2844,
+    2937,
+    1024
+   ]
+  }
+ },
+ {
+  "size": "l1024",
+  "page": "home",
+  "W": 1024,
+  "sw": 1024,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "l1024",
+  "page": "viz",
+  "W": 1024,
+  "sw": 1024,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "l1024",
+  "page": "chap",
+  "W": 1024,
+  "sw": 1024,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "l1024",
+  "page": "prob",
+  "W": 1024,
+  "sw": 1024,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "l1024",
+  "page": "edit",
+  "W": 1024,
+  "sw": 1024,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "l1024",
+  "page": "about",
+  "W": 1024,
+  "sw": 1024,
+  "over": [],
+  "n": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "size": "l1024",
+  "page": "mm",
+  "W": 1024,
+  "sw": 1024,
+  "over": [],
+  "n": 0,
+  "errs": [],
+  "mm": {
+   "mm": [
+    644,
+    286
+   ],
+   "done": true,
+   "nav": [
+    2744,
+    2836,
+    768
+   ]
+  }
+ },
+ {
+  "size": "d1440",
+  "page": "home",
+  "W": 1440,
+  "sw": 1440,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "d1440",
+  "page": "viz",
+  "W": 1440,
+  "sw": 1440,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "d1440",
+  "page": "chap",
+  "W": 1440,
+  "sw": 1440,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "d1440",
+  "page": "prob",
+  "W": 1440,
+  "sw": 1440,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "d1440",
+  "page": "edit",
+  "W": 1440,
+  "sw": 1440,
+  "over": [],
+  "n": 0,
+  "errs": []
+ },
+ {
+  "size": "d1440",
+  "page": "about",
+  "W": 1440,
+  "sw": 1440,
+  "over": [],
+  "n": 0,
+  "errs": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ {
+  "size": "d1440",
+  "page": "mm",
+  "W": 1440,
+  "sw": 1440,
+  "over": [],
+  "n": 0,
+  "errs": [],
+  "mm": {
+   "mm": [
+    1060,
+    288
+   ],
+   "done": true,
+   "nav": [
+    2754,
+    2847,
+    900
+   ]
+  }
+ },
+ {
+  "size": "offline",
+  "page": "phase-09/2",
+  "W": 0,
+  "sw": 0,
+  "n": 0,
+  "over": [],
+  "errs": [],
+  "offline": {
+   "swActive": true,
+   "manifest": "DSA in C",
+   "h1": "2. C mein binary trees",
+   "inst": {
+    "hidden": true,
+    "title": "Book install karo"
+   }
+  }
+ }
+]
