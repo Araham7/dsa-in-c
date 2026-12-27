@@ -238,10 +238,15 @@ a.fref { cursor: pointer; font-family: var(--mono); font-size: .9em; }
 .viz .vmode button { border: 0; background: var(--card); padding: 3px 10px; font: 700 12.5px var(--sans); cursor: pointer; color: var(--ink2); }
 .viz .vmode button.on { background: var(--acc); color: #fff; }
 [data-theme="dark"] .viz .vmode button.on { color: #0f2c33; }
-.viz .s3 .v3 { position: relative; height: 340px; border-radius: 8px; background: radial-gradient(ellipse at 50% 30%, var(--card), var(--bg2)); }
+.viz .s3 .v3 { position: relative; height: 380px; border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse 90% 70% at 50% 18%, #ffffff 0%, #eef3f3 45%, #dcd6c8 100%); box-shadow: inset 0 0 0 1px var(--line); }
+[data-theme="dark"] .viz .s3 .v3 { background: radial-gradient(ellipse 90% 70% at 50% 18%, #25393f 0%, #182428 50%, #0e1215 100%); }
+.viz .s3 .v3b { position: absolute; top: 44px; right: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.viz .s3 .v3b button { border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink2); border-radius: 6px; padding: 3px 8px; font: 600 11.5px var(--sans); cursor: pointer; backdrop-filter: blur(4px); }
+.viz .s3 .v3b button:hover { color: var(--acc); border-color: var(--acc); }
 .viz .s3 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .viz .s3 canvas.gl { touch-action: none; cursor: grab; }
 .viz .s3 canvas.gl:active { cursor: grabbing; }
 .viz .s3 canvas.tx { pointer-events: none; }
-.viz .s3 .v3h { position: absolute; right: 8px; bottom: 6px; font: 11px var(--sans); color: var(--ink2); pointer-events: none; }
-@media (max-width: 700px) { .viz .s3 .v3 { height: 280px; } }
+.viz .s3 .v3h { position: absolute; left: 10px; right: 10px; bottom: 6px; text-align: center; font: 11px var(--sans); color: var(--ink2); pointer-events: none; transition: opacity .6s; }
+.viz .s3 .v3.used .v3h { opacity: 0; }
+@media (max-width: 700px) { .viz .s3 .v3 { height: 320px; } }

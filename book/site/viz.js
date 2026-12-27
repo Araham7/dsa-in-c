@@ -62,7 +62,7 @@ const VIZ = (() => {
   const LBL = (key, p, s, o) => ({ key, p, s: String(s), ...(o || {}) });
   /* an arrow from a to b: a rod and a cone at the end */
   function arrow(objs, key, a, b, c) { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, m = [b[0] - d[0] / L * .45, b[1] - d[1] / L * .45, b[2] - d[2] / L * .45]; objs.push(ROD(key + 'r', a, m, .07, c), CONE(key + 'c', m, b, .2, c)); }
-  const floor = (w, d, x = 0, z = 0) => BOX('floor', [x, -.06, z], [w, .1, d], C3.floor, .55);
+  const floor = (w, d, x = 0, z = 0) => BOX('floor', [x, -.06, z - 1.6], [w + 2.5, .1, d + 5], C3.floor, .55);   /* deeper than the parts, so their shadows and reflections show */
 
   /* ---------------- player ---------------- */
   function player(el, opts) {
@@ -82,7 +82,7 @@ const VIZ = (() => {
     $$('.vmode button', el).forEach(b => b.onclick = () => setMode(b.dataset.m));
     const P = {
       el, set(g) { this.pause(); gen = g; },
-      show(fr) { last = fr; if (mode === '3d' && gl) gl.show(opts.draw3d(fr)); else s2.innerHTML = opts.draw(fr); msg.textContent = fr.msg || ''; cnt.textContent = opts.count ? opts.count() : ''; },
+      show(fr) { last = fr; if (mode === '3d' && gl) gl.show(opts.draw3d(fr), fr.msg); else s2.innerHTML = opts.draw(fr); msg.textContent = fr.msg || ''; cnt.textContent = opts.count ? opts.count() : ''; },
       newScene() { if (gl) gl.reset(); },
       step() { if (!gen) { gen = opts.start(); if (!gen) return false; } const r = gen.next(); if (r.done) { gen = null; if (opts.end) this.show(opts.end(last)); this.pause(); return false; } this.show(r.value); return true; },
       play() { if (timer) return this.pause(); bp.textContent = T('pause'); const tick = () => { if (!P.step()) return; timer = setTimeout(tick, 1100 / (+$('.vsp', el).value) ** 1.35); }; tick(); },
@@ -146,7 +146,7 @@ const VIZ = (() => {
           const x = (i - (n - 1) / 2) * 1.3, out = fr.lo != null && (i < fr.lo || i > fr.hi);
           const c = i === fr.found ? C3.ok : i === fr.mid ? C3.on : out ? C3.dim : C3.box;
           objs.push(BOX(i, [x, .5, 0], [1.1, 1, 1.1], c));
-          labels.push({ p: [x, .5, .75], s: String(v), b: 1 }, { p: [x, -.1, 1.1], s: String(i), size: 10 });
+          labels.push({ p: [x, .5, .75], s: String(v), b: 1, in: 1 }, { p: [x, -.1, 1.1], s: String(i), size: 10 });
           const lab = [i === fr.lo && 'lo', i === fr.mid && 'mid', i === fr.hi && 'hi'].filter(Boolean).join(',');
           if (lab) labels.push({ p: [x, 2.9, 0], s: lab, acc: 1, b: 1 });
         });
@@ -198,7 +198,7 @@ const VIZ = (() => {
           const nd = fr.nodes.find(q => q.id === id); if (!nd) return;
           const x = X(i), c = C3[fr.hl[id]] || C3.box;
           objs.push(BOX('n' + id, [x - .25, .6, 0], [1.4, 1.2, 1.2], c), BOX('p' + id, [x + .75, .6, 0], [.55, 1.2, 1.2], c));
-          labels.push(LBL('v' + id, [x - .25, .6, .75], nd.v, { b: 1, size: 15 }));
+          labels.push(LBL('v' + id, [x - .25, .6, .75], nd.v, { b: 1, size: 15, in: 1 }));
           if (nd.next == null) { objs.push(BOX('z' + id, [x + .75, .6, .62], [.35, .35, .05], '444444')); }
           else {
             const j = ids.indexOf(nd.next), xj = X(j);
@@ -271,13 +271,13 @@ const VIZ = (() => {
         const objs = [], labels = [];
         if (!isQ) {
           objs.push(floor(5, 4), BOX('wl', [-1.85, 3, 0], [.12, 6, 2.6], C3.dim, .5), BOX('wr', [1.85, 3, 0], [.12, 6, 2.6], C3.dim, .5));
-          fr.a.forEach((v, i) => { const y = .3 + i * .62, top = i === fr.a.length - 1; objs.push(BOX('s' + i, [0, y, 0], [3.3, .5, 2.2], top && fr.hl ? C3[fr.hl] : C3.bar)); labels.push({ p: [0, y, 1.25], s: String(v), b: 1 }); });
+          fr.a.forEach((v, i) => { const y = .3 + i * .62, top = i === fr.a.length - 1; objs.push(BOX('s' + i, [0, y, 0], [3.3, .5, 2.2], top && fr.hl ? C3[fr.hl] : C3.bar)); labels.push({ p: [0, y, 1.25], s: String(v), b: 1, in: 1 }); });
           if (fr.a.length) labels.push({ p: [2.9, .3 + (fr.a.length - 1) * .62, 0], s: '← top', acc: 1, b: 1 });
           return { objs, labels, fit: [0, 2.6, 0, 11] };
         }
         const n = Math.max(fr.a.length, 4), X = i => (i - (n - 1) / 2) * 1.6;
         objs.push(floor(n * 1.6 + 2, 3));
-        fr.a.forEach((v, i) => { objs.push(BOX('q' + i, [X(i), .6, 0], [1.3, 1.2, 1.3], fr.hlI === i && fr.hl ? C3[fr.hl] : C3.bar)); labels.push({ p: [X(i), .6, .8], s: String(v), b: 1 }); });
+        fr.a.forEach((v, i) => { objs.push(BOX('q' + i, [X(i), .6, 0], [1.3, 1.2, 1.3], fr.hlI === i && fr.hl ? C3[fr.hl] : C3.bar)); labels.push({ p: [X(i), .6, .8], s: String(v), b: 1, in: 1 }); });
         if (fr.a.length) { labels.push({ p: [X(0), 1.8, 0], s: 'front', acc: 1, b: 1 }, { p: [X(fr.a.length - 1), -.3, 1.1], s: 'rear', acc: 1, b: 1 }); }
         return { objs, labels, fit: [0, .8, 0, n * 1.4 + 5] };
       },
@@ -311,12 +311,12 @@ const VIZ = (() => {
       },
       draw3d: fr => {
         const pos = layout(), n = pos.size, objs = [], labels = [], D = Math.max(1, ...[...pos.values()].map(p => p.d + 1));
-        const P = p => [(p.x - (n - 1) / 2) * 1.6, (D - p.d) * 2, 0];
+        const P = p => [(p.x - (n - 1) / 2) * 1.6, (D - 1 - p.d) * 2 + 1.3, 0];
         for (const [nd, p] of pos) for (const c of [nd.l, nd.r]) if (c) objs.push(ROD('e' + c.v, P(p), P(pos.get(c)), .09, C3.edge));
-        for (const [nd, p] of pos) { const q = P(p); objs.push(SPH('n' + nd.v, q, .62, C3[fr.hl.get(nd)] || C3.node)); labels.push(LBL('t' + nd.v, [q[0], q[1], .9], nd.v, { b: 1 })); }
+        for (const [nd, p] of pos) { const q = P(p); objs.push(SPH('n' + nd.v, q, .62, C3[fr.hl.get(nd)] || C3.node)); labels.push(LBL('t' + nd.v, q, nd.v, { b: 1, in: 1 })); }
         objs.push(floor(n * 1.6 + 2, 3, 0, 0));
         if (fr.out) labels.push({ p: [0, .3, 2], s: T('t_order') + ': ' + fr.out.join(' '), acc: 1, b: 1 });
-        return { objs, labels, fit: [0, D, 0, Math.max(10, n * 1.5 + 4)], pitch: .25 };
+        return { objs, labels, fit: [0, D - 1 + 1.6, 0, Math.max(10, n * 1.5 + 4, (D - 1) * 4.6 + 6)], pitch: .25 };
       },
       start: function* () {
         const k = $('.vop', el).value, hl = new Map();
@@ -356,9 +356,9 @@ const VIZ = (() => {
       draw3d: fr => {
         const objs = [floor(20, 15, 0, 0)], labels = [], Q = p => [(p[0] - 200) / 20, .7, (p[1] - 140) / 20];
         G.e.forEach(([u, v, w], i) => { const A = Q(G.p[u]), B = Q(G.p[v]); objs.push(ROD('e' + i, A, B, fr.eon === i ? .16 : fr.ein && fr.ein.has(i) ? .13 : .07, fr.eon === i ? C3.on : fr.ein && fr.ein.has(i) ? C3.tree : C3.edge)); if (algo === 'dijkstra') labels.push({ p: [(A[0] + B[0]) / 2, 1.1, (A[2] + B[2]) / 2], s: String(w), size: 12 }); });
-        G.p.forEach((p, i) => { const q = Q(p); objs.push(SPH('v' + i, q, .7, C3[fr.st[i]] || C3.node)); labels.push({ p: q, s: String(i), b: 1, size: 14 }); if (fr.dist) labels.push({ p: [q[0], q[1] + 1.3, q[2]], s: fr.dist[i] === Infinity ? '∞' : String(fr.dist[i]), acc: 1, b: 1 }); });
-        if (fr.list) labels.push({ p: [0, -.2, 8.2], s: fr.listName + ': [' + fr.list.join(', ') + ']', b: 1 });
-        if (fr.order) labels.push({ p: [0, -.2, 9.2], s: T('t_order') + ': ' + fr.order.join(' '), b: 1 });
+        G.p.forEach((p, i) => { const q = Q(p); objs.push(SPH('v' + i, q, .7, C3[fr.st[i]] || C3.node)); labels.push({ p: q, s: String(i), b: 1, size: 15, in: 1 }); if (fr.dist) labels.push({ p: [q[0], q[1] + 1.3, q[2]], s: fr.dist[i] === Infinity ? '∞' : String(fr.dist[i]), acc: 1, b: 1 }); });
+        if (fr.list) labels.push({ p: [0, 0, -8.9], s: fr.listName + ': [' + fr.list.join(', ') + ']', b: 1 });
+        if (fr.order) labels.push({ p: [0, 0, -10.3], s: T('t_order') + ': ' + fr.order.join(' '), b: 1 });
         return { objs, labels, fit: [0, 0, 1, 21], pitch: .85, yaw: 0 };
       },
       start: function* () {

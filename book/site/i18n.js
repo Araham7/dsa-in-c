@@ -23,7 +23,7 @@ const I18N = {
     t_ins: 'Insert {v}', t_go: '{v} < {k}? go {d}', t_visit: 'Visit {v}', t_order: 'Order', t_dup: '{v} is already in the tree',
     g_visit: 'Visit {v}', g_push: 'Add {v}', g_relax: 'dist[{v}] = {d}', g_done: 'Done.', g_queue: 'Queue', g_stack: 'Stack', g_dist: 'Distance',
     insert: 'Insert', del: 'Delete', reverse: 'Reverse', push: 'Push', pop: 'Pop', enqueue: 'Enqueue', dequeue: 'Dequeue', value: 'Value', target: 'Find',
-    inorder: 'In-order', preorder: 'Pre-order', postorder: 'Post-order', level: 'Level order', bfs: 'BFS', dfs: 'DFS', dijkstra: 'Dijkstra', g_start: 'Start',
+    inorder: 'In-order', preorder: 'Pre-order', postorder: 'Post-order', level: 'Level order', bfs: 'BFS', dfs: 'DFS', dijkstra: 'Dijkstra', g_start: 'Start', v_top: 'Top', v_front: 'Front', v_side: 'Side', v_reset: 'Reset view', v3_hint: 'drag: turn · 2 fingers or right-drag: move · pinch or wheel: zoom · double-tap: reset',
     cmps: 'comparisons', swaps: 'swaps', writes: 'writes',
   },
   hinglish: {
@@ -48,7 +48,7 @@ const I18N = {
     t_ins: '{v} insert karo', t_go: '{v} < {k}? {d} jao', t_visit: '{v} visit karo', t_order: 'Order', t_dup: '{v} tree me pehle se hai',
     g_visit: '{v} visit karo', g_push: '{v} add karo', g_relax: 'dist[{v}] = {d}', g_done: 'Ho gaya.', g_queue: 'Queue', g_stack: 'Stack', g_dist: 'Distance',
     insert: 'Insert', del: 'Delete', reverse: 'Reverse', push: 'Push', pop: 'Pop', enqueue: 'Enqueue', dequeue: 'Dequeue', value: 'Value', target: 'Dhundho',
-    inorder: 'In-order', preorder: 'Pre-order', postorder: 'Post-order', level: 'Level order', bfs: 'BFS', dfs: 'DFS', dijkstra: 'Dijkstra', g_start: 'Shuru',
+    inorder: 'In-order', preorder: 'Pre-order', postorder: 'Post-order', level: 'Level order', bfs: 'BFS', dfs: 'DFS', dijkstra: 'Dijkstra', g_start: 'Shuru', v_top: 'Upar se', v_front: 'Saamne se', v_side: 'Side se', v_reset: 'View reset', v3_hint: 'drag: ghumao · 2 ungli ya right-drag: khiskao · pinch ya wheel: zoom · double-tap: reset',
     cmps: 'comparisons', swaps: 'swaps', writes: 'writes',
   },
   hi: {
@@ -73,7 +73,7 @@ const I18N = {
     t_ins: '{v} insert करें', t_go: '{v} < {k}? {d} जाएँ', t_visit: '{v} पर जाएँ', t_order: 'क्रम', t_dup: '{v} पहले से tree में है',
     g_visit: '{v} पर जाएँ', g_push: '{v} जोड़ें', g_relax: 'dist[{v}] = {d}', g_done: 'हो गया।', g_queue: 'Queue', g_stack: 'Stack', g_dist: 'दूरी',
     insert: 'Insert', del: 'Delete', reverse: 'उलटें', push: 'Push', pop: 'Pop', enqueue: 'Enqueue', dequeue: 'Dequeue', value: 'मान', target: 'खोजें',
-    inorder: 'In-order', preorder: 'Pre-order', postorder: 'Post-order', level: 'Level order', bfs: 'BFS', dfs: 'DFS', dijkstra: 'Dijkstra', g_start: 'शुरुआत',
+    inorder: 'In-order', preorder: 'Pre-order', postorder: 'Post-order', level: 'Level order', bfs: 'BFS', dfs: 'DFS', dijkstra: 'Dijkstra', g_start: 'शुरुआत', v_top: 'ऊपर से', v_front: 'सामने से', v_side: 'बगल से', v_reset: 'व्यू रीसेट', v3_hint: 'खींचें: घुमाएँ · दो उँगली या राइट-ड्रैग: खिसकाएँ · पिंच या व्हील: ज़ूम · डबल-टैप: रीसेट',
     cmps: 'तुलनाएँ', swaps: 'अदला-बदली', writes: 'लिखना',
   },
 };
