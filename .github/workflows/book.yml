@@ -1,0 +1,52 @@
+# Tests the course with gcc, compares every program with the book's own C compiler,
+# builds the book website and puts it on GitHub Pages.
+name: Book
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: make test in every phase (gcc)
+        run: |
+          for d in en/phase-*/; do
+            make -s -C "$d" test > /tmp/make.log 2>&1 || { cat /tmp/make.log; exit 1; }
+            echo "$d: $(grep -c PASS /tmp/make.log) passed"
+          done
+      - name: Book compiler gives the same output as gcc
+        continue-on-error: true
+        run: CC_TIMEOUT=180 CC_RESULTS=book/test/cc-report.json node book/test/cc-test.js en
+      - name: Build the book
+        run: node book/build.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

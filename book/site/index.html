@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DSA in C: a free book with a C compiler in the browser</title>
+<meta name="description" content="Data Structures and Algorithms in pure C, from zero to advanced: 14 parts, notes, diagrams, runnable programs, practice problems with hints and tested solutions. In English, Hinglish and Hindi, with a code editor and a C compiler that runs in the browser.">
+<meta name="theme-color" content="#123c46">
+<meta property="og:type" content="book">
+<meta property="og:title" content="DSA in C">
+<meta property="og:description" content="Data Structures and Algorithms in pure C. English, Hinglish and Hindi. Run every program in the browser.">
+<link rel="icon" href="icon.svg?v=dev" type="image/svg+xml">
+<link rel="stylesheet" href="app.css?v=dev">
+<script>try{var t=localStorage.getItem('dsa-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+</head>
+<body>
+<header id="bar">
+  <button id="bMenu" class="ib" aria-controls="side" aria-expanded="false" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a id="brand" href="#/"><span class="logo">{C}</span><span class="bt">DSA in C</span></a>
+  <p id="where"></p>
+  <div class="lang" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="hinglish">Hinglish</button><button data-lang="hi">हिंदी</button></div>
+  <select id="langSel" aria-label="Language"><option value="en">EN</option><option value="hinglish">Hinglish</option><option value="hi">हिंदी</option></select>
+  <button id="bFind" class="ib"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  <a id="bEdit" class="ib" href="#/"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></a>
+  <button id="bTheme" class="ib"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+</header>
+<nav id="side"></nav>
+<div id="shade" hidden></div>
+<main id="main" tabindex="-1"></main>
+<div id="find" hidden>
+  <div class="fbox">
+    <input id="q" type="search" autocomplete="off" spellcheck="false">
+    <button id="qClose" class="ib"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="qRes"></div>
+</div>
+<script src="hl.js?v=dev"></script>
+<script src="cc/pp.js?v=dev"></script>
+<script src="cc/headers.js?v=dev"></script>
+<script src="cc/parse.js?v=dev"></script>
+<script src="cc/gen.js?v=dev"></script>
+<script src="i18n.js?v=dev"></script>
+<script src="viz.js?v=dev"></script>
+<script src="editor.js?v=dev"></script>
+<script src="app.js?v=dev"></script>
+</body>
+</html>

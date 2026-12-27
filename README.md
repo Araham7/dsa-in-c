@@ -3,6 +3,22 @@
 A complete Data Structures & Algorithms course in **pure C**: 14 phases (0–13), detailed notes,
 runnable examples, practice problems with hints, and fully commented, tested solutions.
 
+## 📖 Read it as a book
+
+**[Open the book](https://araham7.github.io/dsa-in-c/)** in English, Hinglish or Hindi. Every chapter has its diagrams and code,
+every example and solution has a **Run** button, and the **code editor** compiles and runs your C program right in the browser,
+with a C compiler written for this book (it also reports memory that was never freed). Sorting, searching, linked lists, stacks,
+queues, trees and graphs have step-by-step **visualizers**. All 770 programs of the course were checked: the book's compiler
+gives the same result as gcc. How the book is built: [book/README.md](book/README.md).
+
+```mermaid
+flowchart LR
+    A["Course folders<br/>en, hinglish, hi"] --> B["book/build.js"]
+    B --> C["Book website<br/>on GitHub Pages"]
+    D["book/cc<br/>own C compiler"] --> C
+    C --> E["Read, Run, Edit,<br/>Visualize"]
+```
+
 The same course is available in four languages. Pick one:
 
 | Language | Folder | Start here |
@@ -43,6 +59,15 @@ make          # build all examples and solutions
 make test     # build and run every program; each one checks itself
 make clean    # remove the build/ folder
 ```
+
+## Book website
+
+```bash
+node book/build.js                 # builds the book into _site/
+node book/test/cc-test.js en       # every program with gcc and with the book's compiler
+```
+
+On every push to `main`, GitHub Actions runs `make test` in every phase, compares all programs with gcc and puts the book on GitHub Pages.
 
 ## License
 

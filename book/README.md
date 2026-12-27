@@ -1,0 +1,99 @@
+# The DSA in C book website
+
+This folder turns the course into a book website on GitHub Pages, in **English, Hinglish and Hindi**,
+with a code editor and a C compiler of its own that runs in the browser.
+
+**Read it:** https://araham7.github.io/dsa-in-c/
+
+## What the book has
+
+- **14 parts** (Phase 0 to 13), each `##` section of a phase README is one chapter: concept, diagram, code, complexity.
+- **Practice problems** of every part with hints and a solution that opens on a click.
+- **Run** on every example and solution: the program runs in the page, and the book reports the exit code and any memory that was not freed (like valgrind).
+- **Code editor**: colours, line numbers, auto-indent, brackets, live error check while you type, `Ctrl+Enter` runs, input for `scanf`, the files of the part on the left. Changes are kept in the browser.
+- **Visualizers** inside the chapters: sorting (bubble, selection, insertion, shell, merge, quick, heap), binary search, linked list (insert, delete, reverse), stack, queue, BST (insert and traversals), BFS, DFS and Dijkstra.
+- Language toggle on every page, search (`/` or `Ctrl+K`), dark mode, works on phones.
+
+## How it is built
+
+The `.md` notes and the `.c` files are read straight from `en/`, `hinglish/` and `hi/`, so the course stays the single source:
+a fix in a `.c` or `.md` file shows up in the book after the next push.
+
+```mermaid
+flowchart LR
+    A["en/ hinglish/ hi/<br/>README.md, PROBLEMS.md, .c, .h"] --> B["book/build.js<br/>markdown to HTML,<br/>chapters, problems, search"]
+    B --> C["_site/data/*.json"]
+    A --> D["_site/src/ (the C files)"]
+    E["book/site/<br/>app, editor, visualizers"] --> F["_site/"]
+    G["book/cc/<br/>C compiler"] --> F
+    C --> F
+    D --> F
+    F --> H["GitHub Pages"]
+```
+
+On every push to `main`, [`.github/workflows/book.yml`](../.github/workflows/book.yml) does this:
+
+```mermaid
+flowchart TD
+    P["push to main"] --> M["make test in every phase (gcc)"]
+    M --> T["book/test/cc-test.js:<br/>every program with gcc and with the book's compiler,<br/>outputs compared"]
+    T --> B["node book/build.js"]
+    B --> D["deploy to GitHub Pages"]
+```
+
+## The C compiler (`book/cc/`)
+
+Plain JavaScript, no library. It compiles C11 to JavaScript and runs it in a Web Worker, so a program with an endless loop never freezes the page (Stop ends it).
+
+```mermaid
+flowchart LR
+    S["C source"] --> PP["pp.js<br/>lexer and preprocessor<br/>#include, #define, #if"]
+    PP --> PA["parse.js<br/>syntax tree and types"]
+    PA --> G["gen.js<br/>JavaScript code"]
+    G --> R["rt.js<br/>memory, malloc/free, printf, scanf,<br/>string.h, math.h, qsort, rand"]
+    R --> O["output in the page"]
+```
+
+- Memory is one `ArrayBuffer`. Pointers are byte addresses, so pointer arithmetic, casts, unions, `memcpy` and `struct` layout work as in gcc on x86-64 (`sizeof(long)` and `sizeof(void *)` are 8).
+- `int` is a JavaScript number with 32-bit wrap-around. `long`, `long long`, `size_t` and `unsigned __int128` are `BigInt`, so 64-bit overflow and `% 1000000007` give exactly the numbers that gcc gives.
+- `printf` formats doubles exactly (round half to even, like glibc), `rand()` gives the same numbers as glibc, and the arguments of a call are evaluated from right to left, like gcc.
+- `malloc` finds double `free`, a `free` of a pointer that malloc never gave, and memory that was never freed.
+- `int a[n]` (variable-size arrays), `struct` by value, function pointers, `qsort` with your own compare function, several `.c` files in one program (`examples/19_multi_file/`).
+- Not supported: `goto`, bit-fields, `_Generic`, files (`fopen`), threads. Deep recursion can hit the browser's stack limit sooner than a real program.
+
+## Testing
+
+```bash
+node book/test/cc-test.js en              # all 770 programs: gcc vs the book's compiler
+node book/test/cc-test.js en phase-06     # one part
+```
+
+Every program is compiled with `gcc -std=c11 -g` and run with `QUICK=1` (as `make test` does), then compiled and run with the book's
+compiler, and stdout and the exit code are compared. Programs that print times or addresses are compared by exit code only.
+Last result: **770 of 770** programs give the same result as gcc (761 the same output byte for byte, 9 print times or addresses).
+The book shows the latest result on its page "About the C compiler".
+
+## Build it on your computer
+
+```bash
+node book/build.js                 # writes _site/
+cd _site && python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+You need Node.js 20 or newer. The diagrams are drawn by Mermaid, loaded from jsDelivr when a page has one.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `build.js` | builds `_site/` from the course folders |
+| `site/index.html`, `site/app.css`, `site/app.js` | the book: pages, sidebar, language toggle, search, dark mode, Run buttons |
+| `site/editor.js` | the code editor page |
+| `site/viz.js` | the visualizers |
+| `site/i18n.js` | the words of the interface in English, Hinglish and Hindi |
+| `site/hl.js` | colours C code (used by the build and by the editor) |
+| `site/worker.js` | compiles and runs one program in a Web Worker |
+| `cc/pp.js`, `cc/headers.js`, `cc/parse.js`, `cc/gen.js`, `cc/rt.js` | the C compiler and its library |
+| `test/cc-test.js` | compares every course program with gcc |
+| `vendor/marked.js` | Markdown parser [marked](https://github.com/markedjs/marked) (MIT License) |
