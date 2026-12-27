@@ -49,6 +49,13 @@ for (const [sn, s] of sizes) {
   const r2 = await sub(); await pg.evaluate(() => document.querySelector('.out').scrollIntoView()); await pg.screenshot({ path: `${OUT}/practice-pass.png` });
   await pg.goto(BASE + '#/hinglish/phase-03/problems/P32', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1200); await pg.screenshot({ path: `${OUT}/practice-problems.png` });
   const prog = await pg.evaluate(() => (document.querySelector('.prog') || {}).textContent);
+  await pg.goto(BASE + '#/hinglish/phase-01/problems/P02', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1000);
+  await pg.evaluate(() => { const d = document.querySelector('#P02 details.sol'); if (d) d.open = true; });
+  await pg.click('#P02 .bself'); await pg.waitForTimeout(800);
+  const self = await pg.evaluate(() => ({ solved: !!document.querySelector('#P02 .solved'), prog: document.querySelector('.prog').textContent }));
+  await pg.evaluate(() => { const d = document.querySelector('#P02 details.sol'); if (d) d.open = true; document.querySelector('#P02').scrollIntoView(); });
+  await pg.waitForTimeout(400); await pg.screenshot({ path: `${OUT}/practice-proof.png` });
+  console.log('SELF', JSON.stringify(self));
   await pg.goto(BASE + '#/hinglish/gcc', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1500); await pg.screenshot({ path: `${OUT}/gcc-page.png` });
   await pg.goto(BASE + '#/bn/phase-06/4', { waitUntil: 'networkidle' }); await pg.waitForTimeout(800);
   const rep = await pg.evaluate(() => { const a = document.querySelector('.report a'); a.scrollIntoView({ block: 'center' }); return a.href; });
