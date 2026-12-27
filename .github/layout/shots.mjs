@@ -35,6 +35,28 @@ for (const [sn, s] of sizes) {
   }
   await ctx.close();
 }
+{ /* practice: starter, Submit that fails, Submit with the solution, then the problems page */
+  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+  const f = 'phase-03-arrays-strings/solutions/p32_longest_common_prefix.c';
+  await pg.goto(BASE + '#/hinglish/editor?f=' + encodeURIComponent(f) + '&p=P32&practice=1', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1200);
+  await pg.screenshot({ path: `${OUT}/practice-starter.png` });
+  const sub = async () => { await pg.click('.bsub'); await pg.waitForFunction(() => /✓|✗|🎉/.test(document.querySelector('.out').textContent), null, { timeout: 30000 }); await pg.waitForTimeout(300); return pg.evaluate(() => document.querySelector('.out').textContent); };
+  const r1 = await sub(); await pg.evaluate(() => document.querySelector('.out').scrollIntoView()); await pg.screenshot({ path: `${OUT}/practice-fail.png` });
+  const sol = await (await pg.request.get(BASE + 'src/hinglish/' + f)).text();
+  await pg.evaluate(s => { const t = document.querySelector('.ce textarea'); t.value = s; t.dispatchEvent(new Event('input')); }, sol);
+  await pg.waitForTimeout(800);
+  const r2 = await sub(); await pg.evaluate(() => document.querySelector('.out').scrollIntoView()); await pg.screenshot({ path: `${OUT}/practice-pass.png` });
+  await pg.goto(BASE + '#/hinglish/phase-03/problems/P32', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1200); await pg.screenshot({ path: `${OUT}/practice-problems.png` });
+  const prog = await pg.evaluate(() => (document.querySelector('.prog') || {}).textContent);
+  await pg.goto(BASE + '#/hinglish/gcc', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1500); await pg.screenshot({ path: `${OUT}/gcc-page.png` });
+  await pg.goto(BASE + '#/bn/phase-06/4', { waitUntil: 'networkidle' }); await pg.waitForTimeout(800);
+  const rep = await pg.evaluate(() => { const a = document.querySelector('.report a'); a.scrollIntoView({ block: 'center' }); return a.href; });
+  await pg.screenshot({ path: `${OUT}/report-link.png` });
+  console.log('PRACTICE', JSON.stringify({ r1, r2, prog, rep: rep.slice(0, 160), errs }));
+  report.push({ size: 'practice', page: 'P32', W: 0, sw: 0, n: 0, over: [], errs, practice: { r1, r2, prog, rep } });
+  await ctx.close();
+}
 { /* offline: the service worker keeps the book */
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const pg = await ctx.newPage();
