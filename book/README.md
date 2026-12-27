@@ -110,6 +110,38 @@ What the 3D view does:
 
 If the device has no WebGL, the 3D tab is hidden and the 2D tab keeps working.
 
+## Phone, tablet, laptop and PC
+
+The book is laid out for every screen. On a phone the sidebar opens from the menu button, the visualizer buttons
+wrap onto two lines, the code editor puts the file list above the code, and Previous / Next stay at the bottom of the
+screen. Wide screens get a wider page. A layout check opened every kind of page in Chrome at 360, 412, 768, 1024 and
+1440 pixels wide and found nothing wider than the screen.
+
+## Diagrams
+
+The Mermaid diagrams from the course READMEs are drawn in the page. Each one keeps a box of a fixed size while it
+is being drawn, so the page does not jump, and then fits the width of the page with a limit on its height
+(440 px, 300 px on a phone). Tap or click a diagram to open it on the full screen: pinch or scroll to zoom,
+drag to move, double-tap or ⟲ to fit it again, ✕ or Esc to close.
+
+## Install as an app, and offline
+
+The book is a Progressive Web App. Chrome, Edge and Android show an **Install** button in the top bar (the arrow
+icon); on iPhone and iPad the button says how to add the book from Safari's Share menu. Once installed it opens from
+the home screen like an app.
+
+```mermaid
+flowchart LR
+    A["First visit"] --> B["sw.js keeps the page,<br/>the compiler and the code"]
+    B --> C["In the background:<br/>all chapters of your language"]
+    C --> D["Offline: chapters, editor,<br/>compiler and visualizers work"]
+    E["New version of the book"] --> F["New file names (?v=…),<br/>the old copy is removed"]
+```
+
+Every file the page asks for carries the version of the book (`?v=` and a hash of the site, the compiler, the
+chapters and the programs), so after a change readers never keep an old copy. Example programs are kept as they
+are opened.
+
 ## Files
 
 | File | What it does |
@@ -122,6 +154,8 @@ If the device has no WebGL, the 3D tab is hidden and the 2D tab keeps working.
 | `site/i18n.js` | the words of the interface in English, Hinglish and Hindi |
 | `site/hl.js` | colours C code (used by the build and by the editor) |
 | `site/worker.js` | compiles and runs one program in a Web Worker |
+| `site/sw.js` | the service worker: keeps the book for offline use (the build writes its version and file list) |
+| `site/manifest.webmanifest`, `site/icon-*.png`, `site/apple-touch-icon.png` | what a phone or computer needs to install the book as an app |
 | `cc/pp.js`, `cc/headers.js`, `cc/parse.js`, `cc/gen.js`, `cc/rt.js` | the C compiler and its library |
 | `test/cc-test.js` | compares every course program with gcc |
 | `vendor/marked.js` | Markdown parser [marked](https://github.com/markedjs/marked) (MIT License) |

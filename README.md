@@ -10,7 +10,8 @@ every example and solution has a **Run** button, and the **code editor** compile
 with a C compiler written for this book (it also reports memory that was never freed). Sorting, searching, linked lists, stacks,
 queues, trees and graphs have step-by-step **visualizers**, each in a **2D** and a **3D** view (the 3D view is a small
 WebGL engine written for the book, with no library: soft shadows, a reflective floor, animated steps; drag to turn,
-two fingers to move, pinch to zoom). All 770 programs of the course were checked: the book's compiler
+two fingers to move, pinch to zoom). The book works on phones, tablets, laptops and PCs, and you can **install** it as an app
+that also works offline. All 770 programs of the course were checked: the book's compiler
 gives the same result as gcc. How the book is built: [book/README.md](book/README.md).
 
 ```mermaid
