@@ -4,7 +4,7 @@ import fs from 'fs';
 const OUT = process.argv[2] || 'shots', BASE = 'http://localhost:8080/';
 fs.mkdirSync(OUT, { recursive: true });
 const sizes = [['p360', { width: 360, height: 760, mobile: 1 }], ['p412', { width: 412, height: 915, mobile: 1 }], ['t768', { width: 768, height: 1024, mobile: 1 }], ['l1024', { width: 1024, height: 768 }], ['d1440', { width: 1440, height: 900 }]];
-const pages = (process.env.PAGES || 'home=#/hinglish|viz=#/hinglish/viz|chap=#/hinglish/phase-05/9|prob=#/hinglish/phase-06/problems|edit=#/hinglish/editor|about=#/hinglish/about').split('|').map(s => s.split('='));
+const pages = (process.env.PAGES || 'home=#/hinglish|viz=#/hinglish/viz|chap=#/hinglish/phase-05/9|prob=#/hinglish/phase-06/problems|edit=#/hinglish/editor|about=#/hinglish/about|mm=#/hinglish/phase-00/5').split('|').map(s => s.split('='));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const report = [];
 for (const [sn, s] of sizes) {
@@ -24,6 +24,13 @@ for (const [sn, s] of sizes) {
     });
     report.push({ size: sn, page: pn, ...r, errs: errs.splice(0) });
     await pg.screenshot({ path: `${OUT}/${sn}-${pn}.png`, fullPage: false });
+    if (pn === 'mm') {
+      await pg.waitForTimeout(2500);
+      const info = await pg.evaluate(() => { const m = document.querySelector('pre.mermaid'); m.scrollIntoView({ block: 'center' }); const q = m.getBoundingClientRect(), n = document.querySelector('.pnav').getBoundingClientRect(); return { mm: [Math.round(q.width), Math.round(q.height)], done: m.hasAttribute('data-processed'), nav: [Math.round(n.top), Math.round(n.bottom), innerHeight] }; });
+      report[report.length - 1].mm = info; console.log('MM', sn, JSON.stringify(info));
+      await pg.waitForTimeout(400); await pg.screenshot({ path: `${OUT}/${sn}-mm2.png` });
+      if (sn === 'p412' || sn === 'd1440') { await pg.click('pre.mermaid'); await pg.waitForTimeout(600); await pg.screenshot({ path: `${OUT}/${sn}-mmview.png` }); await pg.keyboard.press('Escape'); }
+    }
     if (pn === 'viz') { await pg.evaluate(() => document.querySelectorAll('.viz')[1].scrollIntoView()); await pg.waitForTimeout(800); await pg.screenshot({ path: `${OUT}/${sn}-viz2.png` }); }
   }
   await ctx.close();
