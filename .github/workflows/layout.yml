@@ -1,7 +1,7 @@
 name: layout-check
 on:
   push:
-    branches: [claude/project-thread-r58xr9]
+    branches: [layout-test]
 permissions:
   contents: write
 jobs:
