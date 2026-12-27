@@ -80,6 +80,7 @@ const Solved = {
   all() { try { return new Set(JSON.parse(store.get('solved', '[]'))); } catch (e) { return new Set(); } },
   has(k) { return this.all().has(k); },
   add(k) { const s = this.all(); s.add(k); store.set('solved', JSON.stringify([...s])); },
+  remove(k) { const s = this.all(); s.delete(k); store.set('solved', JSON.stringify([...s])); },
   count(id) { let n = 0; for (const k of this.all()) if (k.startsWith(id + '/')) n++; return n; },
 };
 /* a link that opens a new GitHub issue with the page and the language filled in */
@@ -310,9 +311,12 @@ async function pgProblems(id, pid) {
   const pract = p => p.sols.map(f => `<a class="btn pri bp" href="${href('editor')}?f=${encodeURIComponent(ph.dir + '/' + f)}&p=${p.id}&practice=1">✍ ${T('practice')}${p.sols.length > 1 ? ': ' + esc(f.slice(10)) : ''}</a>`).join(' ');
   main.innerHTML = `<p class="kicker"><a href="${href(id)}">${T('part')} ${partNo(id)}: ${esc(short(ph.title))}</a></p><h1>${esc(pr.title)}</h1><p>${progress(Solved.count(id), all)}</p>${pr.intro}` +
     pr.sections.map(s => `${s.title ? `<h2>${esc(s.title)}</h2>` : ''}${s.intro}` + s.problems.map(p => `<div class="prob${done.has(id + '/' + p.id) ? ' done' : ''}" id="${p.id}"><h3><span class="pid">${p.id}</span>${esc(p.title)}${p.diff ? `<span class="diff d${p.diff}">${T(D[p.diff])}</span>` : ''}${done.has(id + '/' + p.id) ? `<span class="solved">✓ ${T('solvedTag')}</span>` : ''}</h3>${p.html}
-      ${p.sols.length ? `<p class="pacts">${pract(p)}</p>` : ''}
+      ${p.sols.length ? `<p class="pacts">${pract(p)}</p>` : `<p class="pacts self"><small>${T('selfT')}</small><br><button class="btn ${done.has(id + '/' + p.id) ? '' : 'pri '}bself" data-k="${id}/${p.id}">${done.has(id + '/' + p.id) ? T('unmark') : '✓ ' + T('markDone')}</button></p>`}
+      ${p.ans ? `<details class="sol"><summary>${T('showAns')}</summary><div class="ans">${p.ans}</div></details>` : ''}
       ${p.sols.map(f => `<details class="sol"><summary>${T('showSol')}: ${esc(f.slice(10))}</summary><div class="file" data-lf="${ph.dir}/${f}"></div></details>`).join('')}</div>`).join('')).join('') + reportLink(`${T('part')} ${partNo(id)} · ${T('problems')}`) + navLinks(b, id, 0, true);
-  $$('details.sol', main).forEach(d => d.addEventListener('toggle', () => { const c = $('.file', d); if (d.open && !c.dataset.f) { c.dataset.f = c.dataset.lf; fileCard(c); $('.bc', c).click(); } }));
+  /* a proof on paper: the reader marks it solved, or not, by hand */
+  $$('.bself', main).forEach(bt => bt.onclick = () => { const k = bt.dataset.k; if (Solved.has(k)) Solved.remove(k); else Solved.add(k); pgProblems(id, k.split('/')[1]); });
+  $$('details.sol', main).forEach(d => d.addEventListener('toggle', () => { const c = $('.file', d); if (!c) return; if (d.open && !c.dataset.f) { c.dataset.f = c.dataset.lf; fileCard(c); $('.bc', c).click(); } }));
   hydrate(main);
   if (pid) { const el = document.getElementById(pid); if (el) el.scrollIntoView(); }
 }

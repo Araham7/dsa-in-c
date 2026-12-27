@@ -333,3 +333,5 @@ html:lang(bn) #main p, html:lang(bn) #main li { font-size: 1.02em; }
 .report { margin: 2.2em 0 0; font: 13.5px var(--sans); }
 .report a { color: var(--ink2); text-decoration: none; border-bottom: 1px dashed var(--line); }
 .report a:hover { color: var(--bad); border-color: var(--bad); }
+.prob .pacts.self small { color: var(--ink2); font: 13px var(--sans); }
+.prob .ans { padding: 4px 14px 10px; }

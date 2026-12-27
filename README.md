@@ -11,7 +11,8 @@ with a C compiler written for this book (it also reports memory that was never f
 queues, trees and graphs have step-by-step **visualizers**, each in a **2D** and a **3D** view (the 3D view is a small
 WebGL engine written for the book, with no library: soft shadows, a reflective floor, animated steps; drag to turn,
 two fingers to move, pinch to zoom). The book works on phones, tablets, laptops and PCs, and you can **install** it as an app
-that also works offline. All 770 programs of the course were checked: the book's compiler
+that also works offline. Every practice problem has a **Submit** button that checks your code with the book's own tests,
+every page has **Report a mistake**, and a page shows how to run the programs on your computer with gcc. All 770 programs of the course were checked: the book's compiler
 gives the same result as gcc. How the book is built: [book/README.md](book/README.md).
 
 ```mermaid

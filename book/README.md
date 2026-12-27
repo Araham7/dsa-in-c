@@ -74,6 +74,14 @@ compiler, and stdout and the exit code are compared. Programs that print times o
 Last result: **770 of 770** programs give the same result as gcc (761 the same output byte for byte, 9 print times or addresses).
 The book shows the latest result on its page "About the C compiler".
 
+```bash
+node book/test/expected.js         # gcc's output of every solution -> book/test/expected.json (for Submit)
+node book/test/practice-test.js    # every solution passes its own Submit check, and every starter compiles
+STARTER=1 node book/test/practice-test.js   # also lists starters that would pass while still empty
+```
+
+Last result: **522 of 522** solutions pass their own Submit check (509 check functions, 13 compare the whole program's output).
+
 ## Build it on your computer
 
 ```bash
@@ -110,6 +118,44 @@ What the 3D view does:
 - **Phones:** it draws only when something changes, at most 30 frames a second for the glow, and stops when the visualizer is off the screen. If a phone is slow, it turns down the resolution, the shadow detail and the reflection by itself.
 
 If the device has no WebGL, the 3D tab is hidden and the 2D tab keeps working.
+
+## Practice: Submit
+
+Every practice problem has a **Khud likho / Try it yourself** button. It opens the code editor with a starter: the solution file with
+the body of each function you have to write replaced by a TODO, and a small `main` of your own for trying things with **Run**.
+**Submit** then checks your code with the book's own tests.
+
+```mermaid
+flowchart LR
+    A["Your functions"] --> C["Your code + the solution's main<br/>(assert lines become counted checks)"]
+    B["Tested solution"] --> C
+    C --> D["Book's C compiler<br/>in a Web Worker, 20 s limit"]
+    D --> E["X of Y checks pass,<br/>first failing check"]
+    D --> F["Output compared with<br/>gcc's output (expected.json)"]
+    E --> G{"All pass, no empty<br/>starter left?"}
+    F --> G
+    G -->|yes| H["Solved: saved in the browser,<br/>progress on the part and problems pages"]
+```
+
+- The checks are the solution's own `assert` tests; the build makes the expected output by running every solution with gcc in GitHub Actions (`book/test/expected.js`), nobody writes it by hand.
+- 13 solutions have no separate function to write; there the whole program is yours and its output is compared.
+- 4 problems of Part 1 (P02, P03, P05, P06) are proofs on paper with no program. They show the worked answer from `solutions/SOLUTIONS.md` and an **I solved it** button, so every one of the 526 problems can be marked solved.
+- 5 solutions print something that changes from run to run (time, addresses); for those only the checks count.
+- A function that is still the empty starter never counts as solved, even when the tests happen to pass.
+- Solved problems are kept in this browser (`localStorage`), so they show on this device only.
+
+## Report a mistake
+
+At the end of every chapter and problems page there is **Report a mistake**. It opens a new GitHub issue in
+[Araham7/dsa-in-c](https://github.com/Araham7/dsa-in-c/issues) with the page link and the language filled in; the reader only writes
+what is wrong. A GitHub account is needed to send it.
+
+## When the browser compiler is not enough
+
+The book's compiler covers the C of this course, not all of C. When it meets something it does not have (`goto`, bit-fields,
+`_Generic`, headers like `<unistd.h>`), the message says so and links the page **Run on your computer with gcc**
+(`book/pages/gcc.<lang>.md`, in all four languages): installing gcc on Windows, Linux, macOS and Android (Termux), compiling one file,
+and `make` / `make test` for a whole part. Every code card and every full program in a chapter has a ⬇ download button.
 
 ## Phone, tablet, laptop and PC
 
@@ -161,4 +207,8 @@ are opened.
 | `site/manifest.webmanifest`, `site/icon-*.png`, `site/apple-touch-icon.png` | what a phone or computer needs to install the book as an app |
 | `cc/pp.js`, `cc/headers.js`, `cc/parse.js`, `cc/gen.js`, `cc/rt.js` | the C compiler and its library |
 | `test/cc-test.js` | compares every course program with gcc |
+| `test/expected.js` | gcc's output of every solution, for Submit |
+| `test/practice-test.js` | every solution passes its own Submit check |
+| `site/practice.js` | Submit: makes the starter and the check from a solution, reads the result (used by the page and by the test) |
+| `pages/*.md` | extra pages, such as "Run on your computer with gcc", one file per language |
 | `vendor/marked.js` | Markdown parser [marked](https://github.com/markedjs/marked) (MIT License) |

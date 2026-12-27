@@ -85,6 +85,14 @@ function readProblems(lang, dir) {
   return { title, intro: intro.join('\n'), sections };
 }
 
+/* the "### P02 — ..." section of solutions/SOLUTIONS.md, as HTML */
+function answerOf(lang, dir, id) {
+  const f = path.join(ROOT, lang, dir, 'solutions', 'SOLUTIONS.md');
+  if (!fs.existsSync(f)) return '';
+  const m = fs.readFileSync(f, 'utf8').match(new RegExp('^### ' + id + '\\b[^\\n]*\\n([\\s\\S]*?)(?=^#{2,3} |(?![\\s\\S]))', 'm'));
+  return m ? post(md(m[1].replace(/\n---\s*$/, '')), dir, lang) : '';
+}
+
 function filesOf(lang, dir) {
   const out = [];
   const walk = (rel) => {
@@ -141,7 +149,9 @@ function build() {
             const sols = [...body.matchAll(/`(solutions\/[\w.\-/]+\.c)`/g)].map(m => m[1]);
             const h = post(md(body.replace(/^📄.*$/gm, '')), dir, lang);
             search.push({ u: `${id}/problems/${p.id}`, t: `${p.id} ${p.title}`, p: ph.title, x: text(h).slice(0, 1500) });
-            return { id: p.id, diff: p.diff, title: p.title, html: h, sols };
+            /* a problem with no program (a proof on paper) gets its worked answer from solutions/SOLUTIONS.md */
+            const ans = sols.length ? '' : answerOf(lang, dir, p.id);
+            return { id: p.id, diff: p.diff, title: p.title, html: h, sols, ...(ans ? { ans } : {}) };
           }) })) };
         part.problems = problems.sections.reduce((a, s) => a + s.problems.length, 0);
       }
