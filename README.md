@@ -5,7 +5,7 @@ runnable examples, practice problems with hints, and fully commented, tested sol
 
 ## 📖 Read it as a book
 
-**[Open the book](https://araham7.github.io/dsa-in-c/)** in English, Hinglish or Hindi. Every chapter has its diagrams and code,
+**[Open the book](https://araham7.github.io/dsa-in-c/)** in English, Hinglish, Hindi or Bangla. Every chapter has its diagrams and code,
 every example and solution has a **Run** button, and the **code editor** compiles and runs your C program right in the browser,
 with a C compiler written for this book (it also reports memory that was never freed). Sorting, searching, linked lists, stacks,
 queues, trees and graphs have step-by-step **visualizers**, each in a **2D** and a **3D** view (the 3D view is a small
@@ -16,7 +16,7 @@ gives the same result as gcc. How the book is built: [book/README.md](book/READM
 
 ```mermaid
 flowchart LR
-    A["Course folders<br/>en, hinglish, hi"] --> B["book/build.js"]
+    A["Course folders<br/>en, hinglish, hi, bn"] --> B["book/build.js"]
     B --> C["Book website<br/>on GitHub Pages"]
     D["book/cc<br/>own C compiler"] --> C
     C --> E["Read, Run, Edit,<br/>Visualize"]

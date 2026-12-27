@@ -184,14 +184,23 @@ function parseHash() {
   const parts = p.split('/').filter(Boolean), q = {};
   if (qs) for (const kv of qs.split('&')) { const [k, v] = kv.split('='); q[k] = v == null ? '' : decodeURIComponent(v); }
   let lang = parts[0];
-  if (!I18N[lang]) { lang = store.get('lang', (navigator.language || '').startsWith('hi') ? 'hi' : 'en'); if (!I18N[lang]) lang = 'en'; }
+  if (!I18N[lang]) { lang = store.get('lang', (navigator.language || '').startsWith('hi') ? 'hi' : (navigator.language || '').startsWith('bn') ? 'bn' : 'en'); if (!I18N[lang]) lang = 'en'; }
   else parts.shift();
   return { lang, parts, q };
 }
 function href(...p) { return '#/' + [LANG, ...p].join('/'); }
+/* Bangla text uses the Noto Bengali fonts (only their Bengali letters are downloaded) */
+function bnFont() {
+  if (document.getElementById('bnf')) return;
+  for (const [f, w] of [['noto-serif-bengali', 400], ['noto-serif-bengali', 700], ['noto-sans-bengali', 400], ['noto-sans-bengali', 700]]) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; if (!document.getElementById('bnf')) l.id = 'bnf';
+    l.href = `https://cdn.jsdelivr.net/npm/@fontsource/${f}@6.0.0/bengali-${w}.css`; document.head.append(l);
+  }
+}
 function setLang(l) {
   LANG = l; store.set('lang', l);
   document.documentElement.lang = l === 'hinglish' ? 'hi-Latn' : l;
+  if (l === 'bn') bnFont();
   $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
   $('#langSel').value = l;
   $('#bMenu').title = T('menu'); $('#bFind').title = T('search'); $('#bEdit').title = T('editor'); $('#bTheme').title = T('theme');
