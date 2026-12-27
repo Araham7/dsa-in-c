@@ -302,8 +302,8 @@
    ],
    "done": true,
    "nav": [
-    2844,
-    2937,
+    2894,
+    2987,
     1024
    ]
   }
@@ -341,8 +341,8 @@
    ],
    "done": true,
    "nav": [
-    2884,
-    2980,
+    2945,
+    3041,
     1024
    ]
   }
@@ -418,8 +418,8 @@
    ],
    "done": true,
    "nav": [
-    2744,
-    2836,
+    2794,
+    2886,
     768
    ]
   }
@@ -457,8 +457,8 @@
    ],
    "done": true,
    "nav": [
-    2756,
-    2851,
+    2817,
+    2912,
     768
    ]
   }
@@ -534,8 +534,8 @@
    ],
    "done": true,
    "nav": [
-    2754,
-    2847,
+    2804,
+    2897,
     900
    ]
   }
@@ -573,10 +573,25 @@
    ],
    "done": true,
    "nav": [
-    2731,
-    2827,
+    2792,
+    2888,
     900
    ]
+  }
+ },
+ {
+  "size": "practice",
+  "page": "P32",
+  "W": 0,
+  "sw": 0,
+  "n": 0,
+  "over": [],
+  "errs": [],
+  "practice": {
+   "r1": "LCP of {interview, internet, interval, internal} = \np32 OK\n✗ 1 mein se 0 checks pass\nPehla fail check: lcp(a, 3) == 2 && lcp(b, 3) == 0 && lcp(c, 4) == 5 && lcp(d, 1) == 5\n✗ Output line 1 par alag hai: chahiye \"LCP of {interview, internet, interval, internal} = inter\", mila \"LCP of {interview, internet, interval, internal} = \"\nYe abhi khaali starter hain: lcp. Inhe likho, phir dobara Submit karo.\n",
+   "r2": "LCP of {interview, internet, interval, internal} = inter\np32 OK\n✓ 1 mein se 1 checks pass\n✓ Output solution (gcc) jaisa hi hai.\n🎉 Solved! Is browser mein save ho gaya.\n",
+   "prog": "39 mein se 1 solved",
+   "rep": "https://github.com/Araham7/dsa-in-c/issues/new?title=%5BMistake%5D%20%E0%A6%85%E0%A6%82%E0%A6%B6%206%20%C2%B7%204.%20Insertion%20(Bangla)&body=Page%3A%20http%3A%2F%2Flocalhost%3A8080%2F%23%2Fbn%2Fphase-06%2F4%0ALanguage%3A%20Bangla%0A%0AWhat%20is%20wrong%3A%0A%0A%0AWhat%20it%20should%20be%3A%0A"
   }
  },
  {
