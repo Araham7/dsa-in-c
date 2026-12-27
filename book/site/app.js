@@ -139,7 +139,41 @@ async function mermaidRender(root) {
     const mm = await mermaidP;
     mm.initialize({ startOnLoad: false, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default', securityLevel: 'strict', fontFamily: 'system-ui, sans-serif' });
     await mm.run({ nodes });
-  } catch (e) { /* without internet the diagram stays as text */ }
+    nodes.forEach(n => { if (n.querySelector('svg') && !n.querySelector('.mmz')) { n.insertAdjacentHTML('beforeend', '<span class="mmz">⤢</span>'); n.title = T('mmOpen'); n.onclick = () => mmView(n); } });
+  } catch (e) { nodes.forEach(n => n.classList.add('mmtext')); /* without internet the diagram stays as text */ }
+}
+/* a diagram on the whole screen: pinch or wheel to zoom, drag to move, double-tap to fit */
+function mmView(n) {
+  let v = $('#mmv');
+  if (!v) {
+    document.body.insertAdjacentHTML('beforeend', `<div id="mmv" role="dialog" hidden><div class="mmh"><span></span><button class="btn" data-z="-">−</button><button class="btn" data-z="+">+</button><button class="btn" data-z="0">⟲</button><button class="btn pri" data-z="x">✕</button></div><div class="mmc"></div></div>`);
+    v = $('#mmv');
+  }
+  const c = $('.mmc', v), svg = n.querySelector('svg').cloneNode(true);
+  $('.mmh span', v).textContent = T('mmHint');
+  c.innerHTML = ''; c.append(svg); svg.removeAttribute('style');
+  const vb = (svg.getAttribute('viewBox') || '0 0 800 600').split(/[\s,]+/).map(Number), W0 = vb[2], H0 = vb[3];
+  svg.setAttribute('width', W0); svg.setAttribute('height', H0);
+  let k = 1, x = 0, y = 0;
+  const set = () => { svg.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+  const fit = () => { const r = c.getBoundingClientRect(); k = Math.min(r.width / W0, r.height / H0) * .94; x = (r.width - W0 * k) / 2; y = (r.height - H0 * k) / 2; set(); };
+  const zoomAt = (f, px, py) => { const nk = Math.max(.1, Math.min(12, k * f)); x = px - (px - x) * nk / k; y = py - (py - y) * nk / k; k = nk; set(); };
+  const ptr = new Map(); let last = null, tap = 0;
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); last = null; };
+  c.onpointermove = e => {
+    if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+    const ps = [...ptr.values()], r = c.getBoundingClientRect(), m = [ps.reduce((s, p) => s + p[0], 0) / ps.length - r.left, ps.reduce((s, p) => s + p[1], 0) / ps.length - r.top];
+    const d = ps.length > 1 ? Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]) : 0;
+    if (last) { x += m[0] - last.m[0]; y += m[1] - last.m[1]; if (d && last.d) zoomAt(d / last.d, m[0], m[1]); else set(); }
+    last = { m, d };
+  };
+  c.onpointerup = c.onpointercancel = e => { ptr.delete(e.pointerId); last = null; const t = Date.now(); if (e.type === 'pointerup' && !ptr.size) { if (t - tap < 320) fit(); tap = t; } };
+  c.onwheel = e => { e.preventDefault(); const r = c.getBoundingClientRect(); zoomAt(e.deltaY > 0 ? .88 : 1.14, e.clientX - r.left, e.clientY - r.top); };
+  const close = () => { v.hidden = true; document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  v.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const z = b.dataset.z, r = c.getBoundingClientRect(); if (z === 'x') close(); else if (z === '0') fit(); else zoomAt(z === '+' ? 1.3 : 1 / 1.3, r.width / 2, r.height / 2); });
+  document.addEventListener('keydown', key);
+  v.hidden = false; requestAnimationFrame(fit);
 }
 
 /* ---------------- shell: bar, sidebar, language ---------------- */
