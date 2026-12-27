@@ -10,6 +10,11 @@
 <meta property="og:title" content="DSA in C">
 <meta property="og:description" content="Data Structures and Algorithms in pure C. English, Hinglish and Hindi. Run every program in the browser.">
 <link rel="icon" href="icon.svg?v=dev" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DSA in C">
 <link rel="stylesheet" href="app.css?v=dev">
 <script>try{var t=localStorage.getItem('dsa-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
 </head>
@@ -22,9 +27,11 @@
   <select id="langSel" aria-label="Language"><option value="en">EN</option><option value="hinglish">Hinglish</option><option value="hi">हिंदी</option></select>
   <button id="bFind" class="ib"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   <a id="bEdit" class="ib" href="#/"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></a>
+  <button id="bInst" class="ib" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
   <button id="bTheme" class="ib"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </header>
 <nav id="side"></nav>
+<div id="toast" class="toast" role="status" hidden></div>
 <div id="shade" hidden></div>
 <main id="main" tabindex="-1"></main>
 <div id="find" hidden>

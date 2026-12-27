@@ -176,7 +176,9 @@ gl_FragColor=vec4(c,o);}`;
         cam.tgt = cam.tgt.map((v, i) => { const n = v + (goal.tgt[i] - v) * f; if (Math.abs(goal.tgt[i] - n) > 1e-3) done = false; return n; });
         if (done) { Object.assign(cam, { yaw: goal.yaw, pitch: goal.pitch, dist: goal.dist, tgt: goal.tgt.slice() }); goal = null; }
       }
-      const E = [cam.tgt[0] + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.tgt[1] + cam.dist * Math.sin(cam.pitch), cam.tgt[2] + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
+      /* a narrow screen (phone held upright) sees less from side to side, so the camera steps back */
+      const dd = cam.dist * Math.pow(Math.max(1, 1.75 / (w / h)), .9);
+      const E = [cam.tgt[0] + dd * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.tgt[1] + dd * Math.sin(cam.pitch), cam.tgt[2] + dd * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
       const VP = mul(persp(.75, w / h, .1, 500), look(E, cam.tgt, [0, 1, 0]));
       const R = home.dist * .62 + 2, C0 = home.tgt, LE = [C0[0] + LD[0] * R * 2, C0[1] + LD[1] * R * 2, C0[2] + LD[2] * R * 2];
       const LVP = mul(ortho(R, .1, R * 4), look(LE, C0, [0, 0, -1]));
@@ -239,7 +241,7 @@ gl_FragColor=vec4(c,o);}`;
         L.push({ l, sx: (c[0] / c[3] * .5 + .5) * w, sy: (1 - (c[1] / c[3] * .5 + .5)) * h, z: c[3], fade: wasL || !from.size ? 1 : e });
       }
       L.sort((a, b) => b.z - a.z);
-      const ref = cam.dist;
+      const ref = dd;
       for (const { l, sx, sy, z, fade } of L) {
         const sz = Math.round((l.size || 13) * Math.max(.78, Math.min(1.3, ref / z)));
         x.font = `${l.b ? 700 : 500} ${sz}px ui-monospace, Menlo, Consolas, monospace`;

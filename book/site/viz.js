@@ -68,7 +68,7 @@ const VIZ = (() => {
   function player(el, opts) {
     el.innerHTML = `<div class="vh"><span class="vt">${T('viz')}: ${E(opts.title)}</span><span class="vmode"><button data-m="2d">2D</button><button data-m="3d">3D</button></span>${opts.controls || ''}
       <button class="btn pri vp">${T('play')}</button><button class="btn vs1">${T('step')}</button><button class="btn vn">${T('newData')}</button>
-      <label class="tip" title="${T('speed')}">⏱<input type="range" class="vsp" min="1" max="10" value="5"></label></div><div class="stage"></div><div class="msg"></div><div class="cnt"></div>`;
+      <label class="spd" title="${T('speed')}"><span class="sl">⏱ ${T('speed')}:</span><small>${T('vslow')}</small><input type="range" class="vsp" min="1" max="10" value="5" aria-label="${T('speed')}"><small>${T('vfast')}</small></label></div><div class="stage"></div><div class="msg"></div><div class="cnt"></div>`;
     const stage = $('.stage', el), msg = $('.msg', el), cnt = $('.cnt', el), bp = $('.vp', el);
     let gen = null, timer = null, last = null, mode = (typeof store !== 'undefined' && store.get('vizmode', '2d')) || '2d', gl = null;
     const s2 = document.createElement('div'), s3 = document.createElement('div'); s3.className = 's3'; stage.append(s2, s3);

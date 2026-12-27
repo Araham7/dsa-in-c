@@ -250,3 +250,46 @@ a.fref { cursor: pointer; font-family: var(--mono); font-size: .9em; }
 .viz .s3 .v3h { position: absolute; left: 10px; right: 10px; bottom: 6px; text-align: center; font: 11px var(--sans); color: var(--ink2); pointer-events: none; transition: opacity .6s; }
 .viz .s3 .v3.used .v3h { opacity: 0; }
 @media (max-width: 700px) { .viz .s3 .v3 { height: 320px; } }
+
+/* speed slider with its words */
+.viz .spd { display: inline-flex; align-items: center; gap: 5px; font: 12.5px var(--sans); color: var(--ink2); white-space: nowrap; }
+.viz .spd .sl { font-weight: 600; color: var(--ink); }
+.viz .spd small { font-size: 11.5px; }
+
+/* install button and its note */
+#bInst[hidden] { display: none; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; max-width: min(92vw, 460px); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font: 14px/1.4 var(--sans); box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
+.toast[hidden] { display: none; }
+
+/* every screen size: nothing may be wider than the screen */
+html, body { overflow-x: hidden; }
+#main { box-sizing: border-box; max-width: 100%; min-width: 0; }
+#main table { display: block; max-width: 100%; overflow-x: auto; }
+.ed > *, .ed .work > *, .ed .bot > * { min-width: 0; }
+.viz, .viz .stage, .file { max-width: 100%; box-sizing: border-box; }
+@media (min-width: 1001px) { #main { max-width: calc(var(--side) + 960px); } }
+@media (min-width: 1600px) { #main { max-width: calc(var(--side) + 1100px); } body { font-size: 18px; } }
+@media (max-width: 1000px) {
+  .ed { grid-template-columns: minmax(0, 1fr); }
+  .ed .bot { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  #main { padding-left: 12px; padding-right: 12px; }
+  .viz .vh { padding: 8px; gap: 5px; }
+  .viz .vt { flex-basis: 100%; margin-right: 0; font-size: 12px; }
+  .viz .vh .btn { padding: 4px 9px; }
+  .viz .spd { flex-basis: 100%; }
+  .viz .spd input { flex: 1; min-width: 80px; max-width: 220px; }
+  .viz .stage { padding: 6px; }
+  .viz .s3 .v3b { top: auto; bottom: 26px; right: 6px; flex-direction: row; }
+  .viz .s3 .v3b button { padding: 3px 6px; font-size: 11px; }
+  .viz .s3 .v3h { font-size: 10px; bottom: 4px; }
+  .ed .etop .fname { flex-basis: 100%; }
+  .ed .work { grid-template-rows: 55vh auto; }
+}
+@media (max-width: 420px) {
+  #bar { gap: 0; padding: 0 4px; }
+  #bar .ib { width: 36px; }
+  #brand .logo { padding: 1px 5px; }
+  #langSel { max-width: 92px; }
+}
